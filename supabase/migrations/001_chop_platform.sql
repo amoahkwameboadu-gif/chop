@@ -251,7 +251,7 @@ begin
   insert into public.activity_logs(actor_id, action, entity_type, entity_id, details)
   values (auth.uid(), v_action, tg_table_name, v_id,
     jsonb_build_object('changed_at', now(), 'operation', tg_op));
-  return coalesce(new, old);
+  if tg_op = 'DELETE' then return old; else return new; end if;
 end $$;
 
 do $$
@@ -288,6 +288,7 @@ declare
   v_fee numeric(10,2) := 5;
   v_count integer := 0;
 begin
+  if p_order is null or jsonb_typeof(p_order) <> 'object' then raise exception 'Invalid order payload'; end if;
   if v_name is null or v_phone is null then raise exception 'Customer name and phone are required'; end if;
   if v_mode not in ('pickup','delivery') then raise exception 'Invalid order mode'; end if;
   if v_mode = 'delivery' and v_address is null then raise exception 'Delivery address is required'; end if;
@@ -301,7 +302,7 @@ begin
     v_item_name := nullif(trim(v_item->>'name'),'');
     v_qty := (v_item->>'quantity')::integer;
     v_price := (v_item->>'unit_price')::numeric;
-    if v_item_name is null or v_qty < 1 or v_qty > 99 or v_price < 0 or v_price > 100000 then
+    if v_item_name is null or v_qty is null or v_price is null or v_qty < 1 or v_qty > 99 or v_price < 0 or v_price > 100000 then
       raise exception 'Invalid order item';
     end if;
     v_count := v_count + 1;
@@ -390,7 +391,7 @@ drop policy if exists "editors manage posts" on public.posts;
 create policy "editors manage posts" on public.posts for all to authenticated using (public.is_chop_editor()) with check (public.is_chop_editor());
 
 drop policy if exists "public reads enabled sections" on public.site_sections;
-create policy "public reads enabled sections" on public.site_sections for select to anon, authenticated using (is_enabled and state in ('approved','published'));
+create policy "public reads enabled sections" on public.site_sections for select to anon, authenticated using (state in ('approved','published'));
 drop policy if exists "editors manage sections" on public.site_sections;
 create policy "editors manage sections" on public.site_sections for all to authenticated using (public.is_chop_editor()) with check (public.is_chop_editor());
 
