@@ -698,6 +698,7 @@ async function submitOrder() {
   const city = localStorage.getItem('custCity') || 'Elmina';
   const notes = localStorage.getItem('custNotes') || '';
   const itemsList = cart.map(i => i.name + ' x' + i.qty + ' - GH₵' + (i.price * i.qty).toFixed(2)).join('\\n');
+  const whatsappTab = window.open('about:blank', '_blank');
   showGlobalLoading('Saving your order...');
   let databaseSaved = false;
   try {
@@ -722,7 +723,7 @@ async function submitOrder() {
       if (data && data.order_number) orderId = data.order_number;
       databaseSaved = true;
     }
-    sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList);
+    sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList, whatsappTab);
     localStorage.setItem('lastOrderId', orderId);
     localStorage.setItem('lastOrderTotal', total);
     hideGlobalLoading();
@@ -744,12 +745,13 @@ async function submitOrder() {
   }
 }
 
-function sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList) {
+function sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList, targetWindow = null) {
   const delivery = getDeliveryFee();
   const smsBody = `CHOP ORDER #${orderId}\nCustomer: ${name}\nPhone: ${phone}\nEmail: ${email || 'Not provided'}\nOrder type: ${currentOrderMode.toUpperCase()}\nAddress: ${currentOrderMode === 'pickup' ? 'Customer pickup at CHOP' : address + ', ' + city}\nItems:\n${itemsList}\nDelivery: ${delivery === 0 ? (currentOrderMode === 'pickup' ? 'PICKUP' : 'FREE') : 'GH₵' + delivery.toFixed(2)}\nTotal: GH₵${total.toFixed(2)}\nNotes: ${notes || 'None'}\nPayment: To be confirmed`;
   const whatsappUrl = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(smsBody)}`;
-  const opened = window.open(whatsappUrl, '_blank');
-  if (!opened) window.location.href = whatsappUrl;
+  const opened = targetWindow || window.open(whatsappUrl, '_blank');
+  if (opened) opened.location.href = whatsappUrl;
+  else window.location.href = whatsappUrl;
 }
 
 // ============================================================
