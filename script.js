@@ -1159,9 +1159,9 @@ async function loadPublicSiteContent() {
   if (!db) return;
   const jobs = await Promise.allSettled([
     db.from('site_settings').select('*').eq('id',1).maybeSingle(),
-    db.from('menu_items').select('*,menu_categories(name)').eq('is_available',true).in('state',['approved','published']).order('sort_order'),
-    db.from('deals').select('*').eq('is_active',true).in('state',['approved','published']).order('sort_order'),
-    db.from('hero_slides').select('*').eq('is_active',true).in('state',['approved','published']).order('sort_order'),
+    db.from('menu_items').select('*,menu_categories(name)').in('state',['approved','published']).order('sort_order'),
+    db.from('deals').select('*').in('state',['approved','published']).order('sort_order'),
+    db.from('hero_slides').select('*').in('state',['approved','published']).order('sort_order'),
     db.from('posts').select('*').eq('state','published').order('published_at',{ascending:false}).limit(6),
     db.from('site_sections').select('*').in('state',['approved','published']).order('sort_order')
   ]);
@@ -1187,7 +1187,7 @@ async function loadPublicSiteContent() {
   }
   const dealRows = result(2);
   if (dealRows?.length) {
-    deals.splice(0,deals.length,...dealRows.map(row => ({
+    deals.splice(0,deals.length,...dealRows.filter(row=>row.is_active && (!row.starts_at || new Date(row.starts_at)<=new Date()) && (!row.ends_at || new Date(row.ends_at)>=new Date())).map(row => ({
       dbId:row.id,name:row.name,desc:row.description||row.tagline||'',price:Number(row.price),
       original:Number(row.original_price||row.price),
       badge:row.original_price&&row.original_price>row.price?Math.round((1-row.price/row.original_price)*100)+'% OFF':'CHOP SPECIAL',
@@ -1195,7 +1195,11 @@ async function loadPublicSiteContent() {
     })));
   }
   const heroRows = result(3);
-  if (heroRows?.length) renderManagedHero(heroRows);
+  if (heroRows?.length) {
+    const activeHeroRows=heroRows.filter(row=>row.is_active);
+    if(activeHeroRows.length) renderManagedHero(activeHeroRows);
+    else document.getElementById('hero').hidden=true;
+  }
   renderManagedPosts(result(4)||[]);
   applyManagedSections(result(5)||[]);
 }
