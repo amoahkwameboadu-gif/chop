@@ -1561,7 +1561,7 @@ h1,h2,h3,h4,.section-title,.hero-title{font-family:var(--font-display);font-weig
 .hero-clean .hero-image-wrapper{width:100%;max-width:none}
 .hero-clean .hero-food-img{display:block;width:100%;height:clamp(350px,42vw,570px);object-fit:cover;border-radius:0;box-shadow:none}
 #promo-strip{background:var(--dark);border:0;padding:12px 20px}
-#promo-strip .promo-track{position:static;display:flex;justify-content:center;flex-wrap:wrap;gap:8px 30px;width:100%;transform:none!important;animation:none!important}
+#promo-strip .promo-track{position:relative;display:flex;justify-content:flex-start;flex-wrap:nowrap;gap:0;width:max-content}
 #promo-strip .promo-item{font-size:.72rem;color:rgba(255,255,255,.88);white-space:normal}
 #promo-strip .promo-item i,#promo-strip .promo-dot{display:none}
 #deals,#menu,#about,#contact{padding:clamp(64px,8vw,108px) clamp(20px,5vw,76px)}
@@ -1666,7 +1666,7 @@ button{touch-action:manipulation}
 #promo-strip .promo-item{display:flex;align-items:center;gap:13px;padding:0 28px;color:rgba(255,255,255,.9);font-size:.76rem;font-weight:600;white-space:nowrap}
 #promo-strip .promo-item:after{content:"✦";color:var(--amber);font-size:.8rem}
 #promo-strip .promo-item i,#promo-strip .promo-dot{display:none}
-@keyframes chopPromo{to{transform:translateX(-50%)!important}}
+@keyframes chopPromo{to{transform:translateX(-50%)}}
 #deals,#menu,#about,#contact{padding:clamp(64px,7vw,96px) clamp(18px,5vw,72px)}
 .section-header{margin-bottom:36px}
 .section-tag{font-size:.68rem;letter-spacing:.16em}
