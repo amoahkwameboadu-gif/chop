@@ -1790,3 +1790,6 @@ button{touch-action:manipulation}
  .hero-progress span.run{animation:none!important;width:100%}
  #promo-strip .promo-track{animation:none!important}
 }
+
+.contact-service-note{max-width:960px;margin:16px auto 0;text-align:center;color:#817674;font-size:.76rem;line-height:1.6}
+@media(max-width:760px){.contact-service-note{text-align:left;padding-inline:4px}}
