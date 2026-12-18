@@ -410,7 +410,7 @@ function getCartCount() { return cart.reduce((s, i) => s + i.qty, 0); }
 // free at GH₵100 and above. Pickup has no delivery charge.
 function getDeliveryFee() {
   if (currentOrderMode === 'pickup') return 0;
-  return getCartTotal() >= 100 ? 0 : 5;
+  return getCartTotal() >= chopFreeDeliveryThreshold ? 0 : chopDeliveryFee;
 }
 
 function setOrderMode(mode) {
@@ -677,7 +677,9 @@ function handleCartAction() {
 //  CONFIG — Set your keys here
 // ============================================================
 // CLOUDFLARE WORKER: paste the deployed Worker URL here after deployment.
-const SHOP_WHATSAPP = '233554611569';
+let SHOP_WHATSAPP = '233554611569';
+let chopDeliveryFee = 5;
+let chopFreeDeliveryThreshold = 100;
 
 // BUSINESS NUMBERS (for confirmations)
 
@@ -1140,10 +1142,110 @@ function initCardAnimations() {
   cards.forEach(card => chopCardObserver.observe(card));
 }
 
+
+function escapeManagedHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function safeManagedUrl(value) {
+  const url = String(value || '#menu').trim();
+  return /^(https?:\/\/|\/|#)/i.test(url) ? url : '#menu';
+}
+function safeManagedImage(value) {
+  const url=String(value||'').trim();
+  return /^(https?:\/\/|\/)/i.test(url)?url:'';
+}
+async function loadPublicSiteContent() {
+  const db = window.chopSupabase;
+  if (!db) return;
+  const jobs = await Promise.allSettled([
+    db.from('site_settings').select('*').eq('id',1).maybeSingle(),
+    db.from('menu_items').select('*,menu_categories(name)').eq('is_available',true).in('state',['approved','published']).order('sort_order'),
+    db.from('deals').select('*').eq('is_active',true).in('state',['approved','published']).order('sort_order'),
+    db.from('hero_slides').select('*').eq('is_active',true).in('state',['approved','published']).order('sort_order'),
+    db.from('posts').select('*').eq('state','published').order('published_at',{ascending:false}).limit(6),
+    db.from('site_sections').select('*').in('state',['approved','published']).order('sort_order')
+  ]);
+  const result = i => jobs[i].status === 'fulfilled' && !jobs[i].value.error ? jobs[i].value.data : null;
+  const settings = result(0)?.[0];
+  if (settings) {
+    SHOP_WHATSAPP = String(settings.whatsapp_number || SHOP_WHATSAPP).replace(/\D/g,'');
+    chopDeliveryFee = Number(settings.delivery_fee ?? chopDeliveryFee);
+    chopFreeDeliveryThreshold = Number(settings.free_delivery_threshold ?? chopFreeDeliveryThreshold);
+    if (Array.isArray(settings.delivery_areas)) {
+      const note = document.getElementById('menuToolsNote');
+      if (note) note.textContent = currentOrderMode === 'pickup' ? 'Pickup selected · no delivery fee' : 'Delivery available in ' + settings.delivery_areas.join(' & ');
+    }
+    if (settings.announcement) { promoMessages.unshift(settings.announcement); promoMessages.splice(4); }
+  }
+  const menuRows = result(1);
+  if (menuRows?.length) {
+    menuItems.splice(0,menuItems.length,...menuRows.map((row,index) => ({
+      id:10000+index,dbId:row.id,category:row.menu_categories?.name||'Menu',available:row.is_available,
+      name:row.name,desc:row.description||'',price:Number(row.price),oldPrice:null,hot:Boolean(row.is_featured),
+      img:safeManagedImage(row.image_url)||IMG.riceBeanStew
+    })));
+  }
+  const dealRows = result(2);
+  if (dealRows?.length) {
+    deals.splice(0,deals.length,...dealRows.map(row => ({
+      dbId:row.id,name:row.name,desc:row.description||row.tagline||'',price:Number(row.price),
+      original:Number(row.original_price||row.price),
+      badge:row.original_price&&row.original_price>row.price?Math.round((1-row.price/row.original_price)*100)+'% OFF':'CHOP SPECIAL',
+      img:safeManagedImage(row.image_url)||IMG.springRolls
+    })));
+  }
+  const heroRows = result(3);
+  if (heroRows?.length) renderManagedHero(heroRows);
+  renderManagedPosts(result(4)||[]);
+  applyManagedSections(result(5)||[]);
+}
+function renderManagedHero(rows) {
+  const host=document.getElementById('heroSlides'),dots=document.querySelector('.hero-dots');
+  const count=document.querySelector('.hero-slide-count span:last-child');
+  if(!host||!dots)return;
+  host.innerHTML=rows.map((row,index)=>{
+    const image=escapeManagedHTML(safeManagedImage(row.image_url)||IMG.riceBeanStew);
+    const title=escapeManagedHTML(row.title),eyebrow=escapeManagedHTML(row.eyebrow||'ELMINA, GHANA');
+    const description=escapeManagedHTML(row.description),cta=escapeManagedHTML(row.cta_label||'Explore the menu');
+    const href=escapeManagedHTML(safeManagedUrl(row.cta_url));
+    return '<article class="hero-slide '+(index===0?'is-active':'')+'" data-slide="'+index+'" aria-hidden="'+(index?'true':'false')+'">'+
+      '<img class="hero-slide-image" src="'+image+'" alt="'+title+'" '+(index?'loading="lazy"':'fetchpriority="high"')+'><div class="hero-slide-shade"></div>'+
+      '<div class="hero-slide-content"><p class="hero-eyebrow">'+eyebrow+'</p><h1 class="hero-title">'+title+'</h1><p class="hero-desc">'+description+'</p>'+
+      '<div class="hero-cta"><a class="btn-hero-primary" href="'+href+'">'+cta+' <i class="fas fa-arrow-right"></i></a></div></div></article>';
+  }).join('');
+  dots.innerHTML=rows.map((row,index)=>'<button class="hero-dot '+(index===0?'active':'')+'" type="button" aria-label="Show slide '+(index+1)+'" aria-pressed="'+(index===0?'true':'false')+'" onclick="goHeroSlide('+index+')"></button>').join('');
+  if(count)count.textContent=String(rows.length).padStart(2,'0');
+  heroSlideIndex=0;
+}
+function renderManagedPosts(rows) {
+  const section=document.getElementById('chop-posts'),grid=document.getElementById('chopPostsGrid');
+  if(!section||!grid||!rows.length)return;
+  section.hidden=false;
+  grid.innerHTML=rows.map(row=>'<article class="managed-post-card">'+(safeManagedImage(row.image_url)?'<img src="'+escapeManagedHTML(safeManagedImage(row.image_url))+'" alt="">':'')+
+    '<div><p class="section-tag">FROM CHOP</p><h3>'+escapeManagedHTML(row.title)+'</h3><p>'+escapeManagedHTML(row.excerpt)+'</p></div></article>').join('');
+}
+function applyManagedSections(rows) {
+  const host=document.getElementById('managedSections');
+  rows.forEach(row=>{
+    const existing=document.getElementById(row.section_key);
+    if(existing){existing.hidden=!row.is_enabled;return;}
+    if(!row.is_enabled||!host)return;
+    let content={};try{content=typeof row.content==='string'?JSON.parse(row.content||'{}'):(row.content||{});}catch(_){content={};}
+    const section=document.createElement('section');section.className='managed-custom-section';section.id='managed-'+row.section_key;
+    const title=document.createElement('h2');title.textContent=row.title;section.appendChild(title);
+    if(content.body){const p=document.createElement('p');p.textContent=content.body;section.appendChild(p);}
+    const imageUrl=safeManagedImage(content.image_url);
+    if(imageUrl){const img=document.createElement('img');img.src=imageUrl;img.alt=row.title;section.appendChild(img);}
+    if(content.cta_label){const a=document.createElement('a');a.href=safeManagedUrl(content.cta_url);a.textContent=content.cta_label;section.appendChild(a);}
+    host.appendChild(section);
+  });
+}
+
 // ============================================================
 //  INIT
 // ============================================================
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  try { await loadPublicSiteContent(); } catch (error) { console.warn('CHOP content sync unavailable:', error); }
   buildPromoStrip();
   buildDeals();
   buildCategoryTabs();
