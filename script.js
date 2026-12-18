@@ -537,7 +537,7 @@ function renderCartBody() {
         <div class="cart-summary-row"><span>Subtotal</span><span>GH₵${getCartTotal().toFixed(2)}</span></div>
         <div class="cart-summary-row"><span>${currentOrderMode === 'pickup' ? 'Order type' : 'Delivery'}</span><span>${currentOrderMode === 'pickup' ? 'PICKUP' : delivery === 0 ? '<span style="color:#25D366;font-weight:700">FREE</span>' : 'GH₵' + delivery.toFixed(2)}</span></div>
         <div class="cart-summary-row total"><span>Total</span><span>GH₵${total.toFixed(2)}</span></div>
-        ${currentOrderMode === 'delivery' && getCartTotal() < 100 ? `<p style="font-size:0.72rem;color:var(--amber);margin-top:6px;text-align:center">Add GH₵${(100-getCartTotal()).toFixed(2)} more for free delivery!</p>` : ''}
+        ${currentOrderMode === 'delivery' && getCartTotal() < chopFreeDeliveryThreshold ? `<p style="font-size:0.72rem;color:var(--amber);margin-top:6px;text-align:center">Add GH₵${(chopFreeDeliveryThreshold-getCartTotal()).toFixed(2)} more for free delivery!</p>` : ''}
       </div>
     `;
   } else if (currentCartTab === 'checkout') {
