@@ -1661,7 +1661,7 @@ button{touch-action:manipulation}
 .hero-progress span.run{animation:heroProgress 6.5s linear forwards}
 @keyframes heroProgress{to{width:100%}}
 #promo-strip{overflow:hidden;background:#2a0808;padding:12px 0}
-#promo-strip .promo-track{display:flex;justify-content:flex-start;flex-wrap:nowrap;gap:0;width:max-content;animation:chopPromo 38s linear infinite;transform:none!important}
+#promo-strip .promo-track{display:flex;justify-content:flex-start;flex-wrap:nowrap;gap:0;width:max-content;animation:chopPromo 38s linear infinite}
 #promo-strip:hover .promo-track{animation-play-state:paused}
 #promo-strip .promo-item{display:flex;align-items:center;gap:13px;padding:0 28px;color:rgba(255,255,255,.9);font-size:.76rem;font-weight:600;white-space:nowrap}
 #promo-strip .promo-item:after{content:"✦";color:var(--amber);font-size:.8rem}
