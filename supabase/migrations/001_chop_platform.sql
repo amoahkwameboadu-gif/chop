@@ -293,7 +293,7 @@ begin
   if v_name is null or v_phone is null then raise exception 'Customer name and phone are required'; end if;
   if v_mode not in ('pickup','delivery') then raise exception 'Invalid order mode'; end if;
   if v_mode = 'delivery' and v_address is null then raise exception 'Delivery address is required'; end if;
-  if jsonb_typeof(p_order->'items') <> 'array' or jsonb_array_length(p_order->'items') < 1 then
+  if p_order->'items' is null or jsonb_typeof(p_order->'items') <> 'array' or jsonb_array_length(p_order->'items') < 1 then
     raise exception 'At least one order item is required';
   end if;
   select delivery_fee, free_delivery_threshold into v_fee, v_threshold from public.site_settings where id = 1;
