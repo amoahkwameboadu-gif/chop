@@ -1793,3 +1793,102 @@ button{touch-action:manipulation}
 
 .contact-service-note{max-width:960px;margin:16px auto 0;text-align:center;color:#817674;font-size:.76rem;line-height:1.6}
 @media(max-width:760px){.contact-service-note{text-align:left;padding-inline:4px}}
+
+
+/* =========================================================
+   CHOP FOOD-FIRST FINISH — expressive specials, clear actions,
+   tactile feedback and typography with a restrained script accent.
+   ========================================================= */
+:root{
+  --font-body:'DM Sans',Arial,sans-serif;
+  --font-display:'Manrope','DM Sans',Arial,sans-serif;
+  --font-script:'Allura',cursive;
+}
+body,button,input,select,textarea{font-family:var(--font-body)}
+h1,h2,h3,h4,.section-title,.hero-title,.nav-logo-text,.deal-name,.food-name{
+  font-family:var(--font-display);font-weight:750;letter-spacing:-.035em
+}
+#deals{background:#fbf8f4}
+#deals .section-header{margin-bottom:44px}
+#deals .section-tag{color:#a30b13!important}
+#deals .section-title{color:var(--dark);font-weight:800;letter-spacing:-.055em}
+#deals .section-title span{color:var(--red)}
+#deals .section-subtitle{color:#756966}
+.deals-script-note{
+  margin:5px 0 -3px;color:#b47a21;font:400 clamp(1.65rem,2.5vw,2.25rem)/1.1 var(--font-script);
+  letter-spacing:.01em
+}
+.deals-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:stretch;gap:22px}
+.deal-card{
+  display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;
+  min-width:0;background:#fff;border:1px solid rgba(39,4,4,.09);
+  border-radius:18px;overflow:hidden;box-shadow:0 8px 28px rgba(39,4,4,.055);
+  backdrop-filter:none;cursor:default;transition:transform .42s var(--chop-ease),box-shadow .42s var(--chop-ease),border-color .3s
+}
+.deal-card::before{display:none}
+.deal-card:hover{transform:translateY(-8px);border-color:rgba(240,0,22,.2);box-shadow:0 22px 48px rgba(39,4,4,.13)!important}
+.deal-img-wrap{position:relative;width:100%;height:clamp(190px,18vw,245px);flex:none;border-radius:0;overflow:hidden;background:#eee}
+.deal-img-wrap img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.015);transition:transform .8s var(--chop-ease),filter .45s}
+.deal-card:hover .deal-img-wrap img{transform:scale(1.09);filter:saturate(1.08)}
+.deal-photo-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,4,3,.32),transparent 34%,transparent 58%,rgba(20,4,3,.48))}
+.deal-badge{
+  position:absolute;top:16px;left:16px;z-index:2;display:inline-flex;align-items:center;
+  padding:7px 11px;border:1px solid rgba(255,255,255,.24);border-radius:999px;
+  background:var(--red);color:#fff;font:800 .65rem var(--font-body);letter-spacing:.07em;
+  box-shadow:0 5px 16px rgba(39,4,4,.18)
+}
+.deal-photo-caption{
+  position:absolute;left:17px;bottom:15px;color:rgba(255,255,255,.94);
+  font:700 .62rem var(--font-body);letter-spacing:.17em;text-shadow:0 2px 8px rgba(0,0,0,.4)
+}
+.deal-info{position:relative;z-index:1;display:flex;flex:1;flex-direction:column;padding:18px 19px 20px}
+.deal-script-line{display:block;margin:0 0 4px;color:#b47a21;font:400 1.8rem/1.05 var(--font-script)}
+.deal-name{margin:0 0 8px;color:var(--dark);font-size:1.16rem;line-height:1.2;letter-spacing:-.04em}
+.deal-desc{min-height:3.4em;margin:0;color:#786d69;font:400 .79rem/1.65 var(--font-body)}
+.deal-action-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:17px;padding-top:14px;border-top:1px solid rgba(39,4,4,.08)}
+.deal-price{margin:0;color:var(--red);font:800 1.35rem/1.1 var(--font-display);letter-spacing:-.04em}
+.deal-price span{margin-left:5px;color:#a99e9a;font:500 .76rem var(--font-body);text-decoration:line-through}
+.deal-saving{display:block;margin-top:5px;color:#6c7560;font:650 .65rem var(--font-body)}
+.deal-add-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:42px;
+  padding:0 15px;border:0;border-radius:999px;background:var(--red);color:#fff;
+  font:700 .73rem var(--font-body);white-space:nowrap;cursor:pointer;
+  box-shadow:0 6px 16px rgba(240,0,22,.15);transition:transform .25s var(--chop-ease),background .25s,box-shadow .25s
+}
+.deal-add-btn i{transition:transform .25s}
+.deal-add-btn:hover{background:#c90016;transform:translateY(-2px);box-shadow:0 10px 22px rgba(240,0,22,.23)}
+.deal-add-btn:hover i{transform:translateX(3px)}
+.deal-add-btn:active,.btn-add-cart:active,.qty-btn:active{transform:scale(.94)}
+.card-reveal{opacity:0;transform:translateY(24px);transition:opacity .65s var(--chop-ease),transform .65s var(--chop-ease),box-shadow .35s,border-color .3s}
+.card-reveal.is-revealed{opacity:1;transform:translateY(0);transition-delay:calc(var(--deal-order,0)*65ms)}
+.food-card.card-reveal{transition:opacity .6s var(--chop-ease),transform .6s var(--chop-ease),box-shadow .35s,border-color .3s}
+.food-card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(39,4,4,.1)!important}
+.food-card-img-wrap img{transition:transform .7s var(--chop-ease),filter .35s}
+.food-card:hover .food-card-img-wrap img{transform:scale(1.07);filter:saturate(1.06)}
+.btn-add-cart,.qty-btn,.tab-btn,.order-mode-btn,.btn-view-cart,.btn-order-now{
+  transition:transform .22s var(--chop-ease),box-shadow .22s,background .22s,border-color .22s,color .22s
+}
+.btn-add-cart:hover,.qty-btn:hover,.tab-btn:hover,.order-mode-btn:hover{transform:translateY(-2px)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(255,176,0,.8);outline-offset:3px
+}
+.chop-chat{transition:opacity .25s,visibility .25s,transform .25s}
+.chop-chat.order-flow{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px)}
+.chop-chat:not(.order-flow){z-index:1450}
+#cart-bar{z-index:1400}
+@media(max-width:760px){
+ .deal-img-wrap{height:205px}
+ .deal-info{padding:17px 17px 19px}
+ .deal-action-row{align-items:flex-end}
+ .deal-add-btn{min-height:40px;padding-inline:13px}
+ .chop-chat{bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){
+ .deals-grid{gap:16px}
+ .deal-img-wrap{height:190px}
+ .deal-name{font-size:1.08rem}
+ .deal-add-btn{gap:7px;font-size:.68rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .card-reveal,.card-reveal.is-revealed,.deal-card,.deal-img-wrap img,.food-card-img-wrap img{opacity:1;transform:none;transition:none!important}
+}
