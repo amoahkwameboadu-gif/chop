@@ -196,7 +196,7 @@ const deals = [
 const promoMessages = [
   '🔥 Free Delivery on Orders Over GH₵100',
   '⚡ Fresh Waakye — Served Daily!',
-  '🎉 Kenkey Combo Deal — GH₵40 Only!',
+  '🎉 Kenkey Combo Deal — GH₵70!',
   '📍 Delivering in Elmina & Cape Coast',
   '🍽️ Authentic Ghanaian Meals — Made Fresh',
   '💯 Real Ghanaian Flavours, Zero Compromise',
@@ -210,6 +210,11 @@ const promoMessages = [
 let cart = [];
 let currentCategory = 'All';
 let currentCartTab = 'order';
+let currentOrderMode = (() => {
+  const requestedMode = new URLSearchParams(window.location.search).get('mode');
+  return ['pickup', 'delivery'].includes(requestedMode) ? requestedMode : 'delivery';
+})();
+let menuSearchQuery = '';
 
 // ============================================================
 //  BUILD PROMO STRIP
@@ -230,8 +235,8 @@ function buildPromoStrip() {
 // ============================================================
 function buildDeals() {
   const grid = document.getElementById('dealsGrid');
-  grid.innerHTML = deals.map(d => `
-    <div class="deal-card" onclick="showToast('Deal added to inquiry!')">
+  grid.innerHTML = deals.map((d, index) => `
+    <div class="deal-card">
       <div class="deal-img-wrap">
         <img src="${d.img}" alt="${d.name}" />
       </div>
@@ -240,9 +245,23 @@ function buildDeals() {
         <div class="deal-name">${d.name}</div>
         <div class="deal-desc">${d.desc}</div>
         <div class="deal-price">GH₵${d.price} <span>GH₵${d.original}</span></div>
+        <button class="deal-add-btn" type="button" onclick="addDealToCart(${index})"><i class="fas fa-plus"></i> Add deal</button>
       </div>
     </div>
   `).join('');
+}
+
+function addDealToCart(index) {
+  const deal = deals[index];
+  if (!deal) return;
+  const id = 1000 + index;
+  const existing = cart.find(item => item.id === id);
+  if (existing) existing.qty += 1;
+  else cart.push({ ...deal, id, category: 'Deals', available: true, qty: 1 });
+  updateCart();
+  buildMenuGrid();
+  showToast(`${deal.name} added to your order!`);
+  animateCartCount();
 }
 
 // ============================================================
@@ -282,9 +301,17 @@ function filterCategory(cat) {
 // ============================================================
 function buildMenuGrid() {
   const grid = document.getElementById('menuGrid');
-  const filtered = currentCategory === 'All'
-    ? menuItems
-    : menuItems.filter(i => i.category === currentCategory);
+  const filtered = menuItems.filter(item => {
+    const categoryMatch = currentCategory === 'All' || item.category === currentCategory;
+    const query = menuSearchQuery.trim().toLowerCase();
+    const searchMatch = !query || [item.name, item.desc, item.category].some(value => value.toLowerCase().includes(query));
+    return categoryMatch && searchMatch;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="menu-empty-state"><i class="fas fa-search"></i><h3>No matching items</h3><p>Try another search term or choose a different category.</p></div>';
+    return;
+  }
 
   grid.innerHTML = filtered.map(item => {
     const cartItem = cart.find(c => c.id === item.id);
@@ -372,6 +399,35 @@ function removeFromCart(id) {
 function getCartTotal() { return cart.reduce((s, i) => s + i.price * i.qty, 0); }
 function getCartCount() { return cart.reduce((s, i) => s + i.qty, 0); }
 
+// Delivery currently follows the existing CHOP website rule: GH₵5 below GH₵100,
+// free at GH₵100 and above. Pickup has no delivery charge.
+function getDeliveryFee() {
+  if (currentOrderMode === 'pickup') return 0;
+  return getCartTotal() >= 100 ? 0 : 5;
+}
+
+function setOrderMode(mode) {
+  if (!['pickup', 'delivery'].includes(mode)) return;
+  currentOrderMode = mode;
+  const pickup = document.getElementById('modePickup');
+  const delivery = document.getElementById('modeDelivery');
+  if (pickup && delivery) {
+    pickup.classList.toggle('active', mode === 'pickup');
+    delivery.classList.toggle('active', mode === 'delivery');
+    pickup.setAttribute('aria-pressed', String(mode === 'pickup'));
+    delivery.setAttribute('aria-pressed', String(mode === 'delivery'));
+  }
+  const note = document.getElementById('menuToolsNote');
+  if (note) note.textContent = mode === 'pickup' ? 'Pickup selected · no delivery fee' : 'Delivery selected · fee confirmed with CHOP';
+  updateCart();
+  if (document.getElementById('cart-sidebar').classList.contains('open')) renderCartBody();
+}
+
+function setMenuSearch(value) {
+  menuSearchQuery = value || '';
+  buildMenuGrid();
+}
+
 function updateCart() {
   const count = getCartCount();
   const total = getCartTotal();
@@ -428,7 +484,7 @@ function renderCartBody() {
         </div>`;
       return;
     }
-    const delivery = getCartTotal() >= 100 ? 0 : 5;
+    const delivery = getDeliveryFee();
     const total = getCartTotal() + delivery;
     body.innerHTML = `
       ${cart.map(item => `
@@ -448,13 +504,13 @@ function renderCartBody() {
       `).join('')}
       <div class="cart-summary-box">
         <div class="cart-summary-row"><span>Subtotal</span><span>GH₵${getCartTotal().toFixed(2)}</span></div>
-        <div class="cart-summary-row"><span>Delivery</span><span>${getCartTotal() >= 100 ? '<span style="color:#25D366;font-weight:700">FREE</span>' : 'GH₵' + delivery.toFixed(2)}</span></div>
+        <div class="cart-summary-row"><span>${currentOrderMode === 'pickup' ? 'Order type' : 'Delivery'}</span><span>${currentOrderMode === 'pickup' ? 'PICKUP' : delivery === 0 ? '<span style="color:#25D366;font-weight:700">FREE</span>' : 'GH₵' + delivery.toFixed(2)}</span></div>
         <div class="cart-summary-row total"><span>Total</span><span>GH₵${total.toFixed(2)}</span></div>
-        ${getCartTotal() < 100 ? `<p style="font-size:0.72rem;color:var(--amber);margin-top:6px;text-align:center">Add GH₵${(100-getCartTotal()).toFixed(2)} more for free delivery!</p>` : ''}
+        ${currentOrderMode === 'delivery' && getCartTotal() < 100 ? `<p style="font-size:0.72rem;color:var(--amber);margin-top:6px;text-align:center">Add GH₵${(100-getCartTotal()).toFixed(2)} more for free delivery!</p>` : ''}
       </div>
     `;
   } else if (currentCartTab === 'checkout') {
-    btn.innerHTML = '<i class="fas fa-comment-sms"></i> Send Order by SMS';
+    btn.innerHTML = '<i class="fas fa-whatsapp"></i> Send Order on WhatsApp';
     body.innerHTML = `
       <div class="checkout-form">
         <div class="form-section-title"><i class="fas fa-user"></i>Your Information</div>
@@ -470,7 +526,8 @@ function renderCartBody() {
           <label>Email Address (for order confirmation)</label>
           <input type="email" id="custEmail" placeholder="yourname@gmail.com" value="${localStorage.getItem('custEmail')||''}" />
         </div>
-        <div class="form-section-title"><i class="fas fa-map-marker-alt"></i>Delivery Details</div>
+        <div class="form-section-title"><i class="fas fa-map-marker-alt"></i>${currentOrderMode === 'pickup' ? 'Pickup' : 'Delivery'} Details</div>
+        ${currentOrderMode === 'delivery' ? `
         <div class="form-group">
           <label>Delivery Address *</label>
           <input type="text" id="custAddress" placeholder="e.g. Benya, Elmina or Pedu, Cape Coast" value="${localStorage.getItem('custAddress')||''}" />
@@ -485,7 +542,11 @@ function renderCartBody() {
             <option value="Cape Coast - Pedu" ${localStorage.getItem('custCity')==='Cape Coast - Pedu'?'selected':''}>Cape Coast – Pedu</option>
             <option value="Cape Coast - Abura" ${localStorage.getItem('custCity')==='Cape Coast - Abura'?'selected':''}>Cape Coast – Abura</option>
           </select>
-        </div>
+        </div>` : `
+        <div style="padding:12px 14px;background:rgba(255,176,0,.08);border-radius:12px;margin-bottom:.8rem;font-size:.78rem;color:rgba(39,4,4,.7)">
+          <i class="fas fa-store" style="color:var(--amber);margin-right:6px"></i>
+          Pickup selected. The CHOP team will confirm the collection time with you.
+        </div>`}
         <div class="form-section-title"><i class="fas fa-receipt"></i>Payment</div>
         <div style="background:rgba(255,176,0,0.08);border:1px solid rgba(255,176,0,0.25);border-radius:12px;padding:10px 14px;margin-bottom:0.8rem;font-size:0.75rem;color:rgba(39,4,4,0.65);line-height:1.6">
           <i class="fas fa-info-circle" style="color:var(--amber);margin-right:6px"></i>
@@ -497,7 +558,7 @@ function renderCartBody() {
           <textarea id="custNotes" placeholder="e.g. Extra pepper sauce, no onions, ring bell on arrival...">${localStorage.getItem('custNotes')||''}</textarea>
         </div>
         <button type="button" class="mobile-send-order" onclick="handleCartAction()">
-          <i class="fas fa-comment-sms"></i> Send Order by SMS
+          <i class="fas fa-whatsapp"></i> Send Order on WhatsApp
         </button>
       </div>
     `;
@@ -505,12 +566,12 @@ function renderCartBody() {
     const name = localStorage.getItem('custName') || '';
     const phone = localStorage.getItem('custPhone') || '';
     const address = localStorage.getItem('custAddress') || '';
-    const city = localStorage.getItem('custCity') || 'Elmina';
+    const city = currentOrderMode === 'pickup' ? 'Pickup' : (localStorage.getItem('custCity') || 'Elmina');
     const notes = localStorage.getItem('custNotes') || '';
     const email = localStorage.getItem('custEmail') || '';
-    const delivery = getCartTotal() >= 100 ? 0 : 5;
+    const delivery = getDeliveryFee();
     const total = getCartTotal() + delivery;
-    btn.innerHTML = '<i class="fas fa-comment-sms"></i> Place Order by SMS';
+    btn.innerHTML = '<i class="fas fa-whatsapp"></i> Send Order on WhatsApp';
     body.innerHTML = `
       <div style="padding:0.5rem 0">
         <div style="background:linear-gradient(135deg,rgba(37,211,102,0.08),rgba(37,211,102,0.03));border:1px solid rgba(37,211,102,0.2);border-radius:14px;padding:1rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:10px">
@@ -532,7 +593,7 @@ function renderCartBody() {
               <span>${i.name} x${i.qty}</span>
               <span style="color:var(--dark);font-weight:700">GH₵${(i.price * i.qty).toFixed(2)}</span>
             </div>`).join('')}
-          <div class="cart-summary-row"><span>Delivery</span><span>${delivery === 0 ? '<span style="color:#25D366;font-weight:700">FREE</span>' : 'GH₵' + delivery.toFixed(2)}</span></div>
+          <div class="cart-summary-row"><span>${currentOrderMode === 'pickup' ? 'Order type' : 'Delivery'}</span><span>${currentOrderMode === 'pickup' ? 'PICKUP' : delivery === 0 ? '<span style="color:#25D366;font-weight:700">FREE</span>' : 'GH₵' + delivery.toFixed(2)}</span></div>
           <div class="cart-summary-row total"><span>TOTAL</span><span>GH₵${total.toFixed(2)}</span></div>
         </div>
         <div style="background:rgba(39,4,4,0.04);border-radius:14px;padding:1rem">
@@ -540,7 +601,7 @@ function renderCartBody() {
           ${name ? `<div style="font-size:0.82rem;color:rgba(39,4,4,0.65);margin-bottom:4px"><i class="fas fa-user" style="color:var(--red);margin-right:6px;width:14px"></i>${name}</div>` : ''}
           ${phone ? `<div style="font-size:0.82rem;color:rgba(39,4,4,0.65);margin-bottom:4px"><i class="fas fa-phone" style="color:var(--red);margin-right:6px;width:14px"></i>${phone}</div>` : ''}
           ${email ? `<div style="font-size:0.82rem;color:rgba(39,4,4,0.65);margin-bottom:4px"><i class="fas fa-envelope" style="color:var(--red);margin-right:6px;width:14px"></i>${email}</div>` : ''}
-          ${address ? `<div style="font-size:0.82rem;color:rgba(39,4,4,0.65);margin-bottom:4px"><i class="fas fa-map-marker-alt" style="color:var(--red);margin-right:6px;width:14px"></i>${address}, ${city}</div>` : ''}
+          ${currentOrderMode === 'pickup' ? '<div style="font-size:0.82rem;color:rgba(39,4,4,0.65);margin-bottom:4px"><i class="fas fa-store" style="color:var(--red);margin-right:6px;width:14px"></i>Customer pickup</div>' : address ? `<div style="font-size:0.82rem;color:rgba(39,4,4,0.65);margin-bottom:4px"><i class="fas fa-map-marker-alt" style="color:var(--red);margin-right:6px;width:14px"></i>${address}, ${city}</div>` : ''}
           ${notes ? `<div style="font-size:0.82rem;color:rgba(39,4,4,0.65)"><i class="fas fa-sticky-note" style="color:var(--red);margin-right:6px;width:14px"></i>${notes}</div>` : ''}
         </div>
       </div>
@@ -555,13 +616,13 @@ function handleCartAction() {
   } else if (currentCartTab === 'checkout') {
     const name = document.getElementById('custName').value.trim();
     const phone = document.getElementById('custPhone').value.trim();
-    const address = document.getElementById('custAddress').value.trim();
-    const city = document.getElementById('custCity').value;
+    const address = currentOrderMode === 'pickup' ? '' : document.getElementById('custAddress').value.trim();
+    const city = currentOrderMode === 'pickup' ? 'Pickup' : document.getElementById('custCity').value;
     const notes = document.getElementById('custNotes').value.trim();
     const email = document.getElementById('custEmail').value.trim();
     const payMethodEl = document.querySelector('input[name="payMethod"]:checked');
     const payMethod = payMethodEl ? payMethodEl.value : '';
-    if (!name || !phone || !address) { showToast('Please fill in all required fields!'); return; }
+    if (!name || !phone || (currentOrderMode === 'delivery' && !address)) { showToast(currentOrderMode === 'delivery' ? 'Please enter your name, phone and delivery address.' : 'Please enter your name and phone number.'); return; }
     localStorage.setItem('custName', name);
     localStorage.setItem('custPhone', phone);
     localStorage.setItem('custEmail', email);
@@ -569,6 +630,7 @@ function handleCartAction() {
     localStorage.setItem('custCity', city);
     localStorage.setItem('custNotes', notes);
     localStorage.setItem('custPayMethod', 'To be confirmed');
+    localStorage.setItem('custOrderMode', currentOrderMode);
     submitOrder();
   } else if (currentCartTab === 'confirm') {
     submitOrder();
@@ -579,11 +641,10 @@ function handleCartAction() {
 //  CONFIG — Set your keys here
 // ============================================================
 // CLOUDFLARE WORKER: paste the deployed Worker URL here after deployment.
-const HUBTEL_WORKER_URL = 'https://choptastethevibe.choptastethevibep3.workers.dev';
+const SHOP_WHATSAPP = '233554611569';
 
 // BUSINESS NUMBERS (for confirmations)
-const SHOP_NUMBER_MTN = '0554611569';   // MTN Momo
-const SHOP_NUMBER_TELECEL = '0509511619'; // Telecel Cash
+
 
 // ============================================================
 //  ORDER SUBMISSION
@@ -591,17 +652,17 @@ const SHOP_NUMBER_TELECEL = '0509511619'; // Telecel Cash
 async function submitOrder() {
   const name = localStorage.getItem('custName') || '';
   const phone = localStorage.getItem('custPhone') || '';
-  const email = localStorage.getItem('custEmail') || phone + '@chopgh.com';
-  const delivery = getCartTotal() >= 100 ? 0 : 5;
+  const email = localStorage.getItem('custEmail') || '';
+  const delivery = getDeliveryFee();
   const total = getCartTotal() + delivery;
   const orderId = 'CHOP-' + Date.now().toString().slice(-6);
   const address = localStorage.getItem('custAddress') || '';
   const city = localStorage.getItem('custCity') || 'Elmina';
   const notes = localStorage.getItem('custNotes') || '';
   const itemsList = cart.map(i => `${i.name} x${i.qty} - GH₵${(i.price * i.qty).toFixed(2)}`).join('\n');
-  showGlobalLoading('Sending your order...');
+  showGlobalLoading('Opening WhatsApp...');
   try {
-    sendSMSNotification(orderId, total, name, phone, email, address, city, notes, itemsList);
+    sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList);
     localStorage.setItem('lastOrderId', orderId);
     localStorage.setItem('lastOrderTotal', total);
     hideGlobalLoading();
@@ -612,16 +673,19 @@ async function submitOrder() {
   }
 }
 
-function sendSMSNotification(orderId, total, name, phone, email, address, city, notes, itemsList) {
-  const smsBody = `CHOP ORDER #${orderId}\nCustomer: ${name}\nPhone: ${phone}\nEmail: ${email || 'Not provided'}\nAddress: ${address}, ${city}\nItems:\n${itemsList}\nDelivery: ${getCartTotal() >= 100 ? 'FREE' : 'GH₵5.00'}\nTotal: GH₵${total.toFixed(2)}\nNotes: ${notes || 'None'}\nPayment: To be confirmed`;
-  window.open(`sms:${SHOP_NUMBER_MTN}?body=${encodeURIComponent(smsBody)}`, '_blank');
+function sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList) {
+  const delivery = getDeliveryFee();
+  const smsBody = `CHOP ORDER #${orderId}\nCustomer: ${name}\nPhone: ${phone}\nEmail: ${email || 'Not provided'}\nOrder type: ${currentOrderMode.toUpperCase()}\nAddress: ${currentOrderMode === 'pickup' ? 'Customer pickup at CHOP' : address + ', ' + city}\nItems:\n${itemsList}\nDelivery: ${delivery === 0 ? (currentOrderMode === 'pickup' ? 'PICKUP' : 'FREE') : 'GH₵' + delivery.toFixed(2)}\nTotal: GH₵${total.toFixed(2)}\nNotes: ${notes || 'None'}\nPayment: To be confirmed`;
+  const whatsappUrl = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(smsBody)}`;
+  const opened = window.open(whatsappUrl, '_blank');
+  if (!opened) window.location.href = whatsappUrl;
 }
 
 // ============================================================
 //  RECEIPT MODAL
 // ============================================================
 function showReceipt(orderId, total, name, phone, email, address, city, notes, payMethod) {
-  const delivery = getCartTotal() >= 100 ? 0 : 5;
+  const delivery = getDeliveryFee();
   document.getElementById('receiptOrderId').textContent = '#' + orderId;
   document.getElementById('receiptItems').innerHTML = cart.map(i => `
     <div class="receipt-item">
@@ -630,8 +694,8 @@ function showReceipt(orderId, total, name, phone, email, address, city, notes, p
     </div>
   `).join('') + `
     <div class="receipt-item">
-      <span>Delivery</span>
-      <span>${delivery === 0 ? 'FREE' : 'GH₵' + delivery.toFixed(2)}</span>
+      <span>${currentOrderMode === 'pickup' ? 'Order type' : 'Delivery'}</span>
+      <span>${currentOrderMode === 'pickup' ? 'PICKUP' : delivery === 0 ? 'FREE' : 'GH₵' + delivery.toFixed(2)}</span>
     </div>
   `;
   document.getElementById('receiptTotal').textContent = `GH₵${total.toFixed(2)}`;
@@ -639,7 +703,7 @@ function showReceipt(orderId, total, name, phone, email, address, city, notes, p
     <div class="receipt-customer-row"><strong>Name:</strong> ${name}</div>
     <div class="receipt-customer-row"><strong>Phone:</strong> ${phone}</div>
     ${email ? `<div class="receipt-customer-row"><strong>Email:</strong> ${email}</div>` : ''}
-    <div class="receipt-customer-row"><strong>Address:</strong> ${address}, ${city}</div>
+    <div class="receipt-customer-row"><strong>${currentOrderMode === 'pickup' ? 'Order type' : 'Address'}:</strong> ${currentOrderMode === 'pickup' ? 'Customer pickup at CHOP' : address + ', ' + city}</div>
     ${notes ? `<div class="receipt-customer-row"><strong>Notes:</strong> ${notes}</div>` : ''}
     <div style="margin-top:0.8rem;padding-top:0.8rem;border-top:1px dashed rgba(39,4,4,0.12)">
       <div style="font-size:0.75rem;font-weight:800;color:var(--dark);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.5rem">Payment</div>
@@ -648,8 +712,8 @@ function showReceipt(orderId, total, name, phone, email, address, city, notes, p
     <div style="margin-top:0.8rem;padding-top:0.8rem;border-top:1px dashed rgba(39,4,4,0.12)">
       <div style="font-size:0.72rem;font-weight:800;color:var(--dark);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">📬 Confirmation Status</div>
       <div style="font-size:0.78rem;color:rgba(39,4,4,0.6);line-height:1.9">
-        <div><i class="fas fa-check-circle" style="color:#25D366;font-size:0.7rem;margin-right:4px"></i> Order details ready for the Chop team</div>
-        <div><i class="fas fa-comment-sms" style="color:var(--amber);font-size:0.7rem;margin-right:4px"></i> Owner SMS draft opened for sending</div>
+        <div><i class="fas fa-check-circle" style="color:#25D366;font-size:0.7rem;margin-right:4px"></i> Order details ready to send to CHOP</div>
+        <div><i class="fas fa-whatsapp" style="color:var(--amber);font-size:0.7rem;margin-right:4px"></i> WhatsApp message prepared — tap Send to place your order</div>
       </div>
     </div>
       <div style="margin-top:0.5rem;background:linear-gradient(135deg,rgba(37,211,102,0.08),rgba(37,211,102,0.03));border:1px solid rgba(37,211,102,0.2);border-radius:10px;padding:10px 14px;font-size:0.73rem;color:rgba(39,4,4,0.65);line-height:1.6">
@@ -694,7 +758,7 @@ function closeReceipt() {
   updateCart();
   buildMenuGrid();
   // Clear stored customer data for fresh next order
-  ['custName','custPhone','custEmail','custAddress','custCity','custNotes','custPayMethod'].forEach(k => localStorage.removeItem(k));
+  ['custName','custPhone','custEmail','custAddress','custCity','custNotes','custPayMethod','custOrderMode'].forEach(k => localStorage.removeItem(k));
 }
 
 // ============================================================
@@ -766,6 +830,7 @@ document.addEventListener('DOMContentLoaded', () => {
   buildDeals();
   buildCategoryTabs();
   buildMenuGrid();
+  setOrderMode(currentOrderMode);
   initScrollAnimations();
 
   // Hide preloader after page loads
