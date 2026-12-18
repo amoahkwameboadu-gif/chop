@@ -487,9 +487,9 @@ function renderCartBody() {
       `).join('')}
       <div class="cart-summary-box">
         <div class="cart-summary-row"><span>Subtotal</span><span>GH₵${getCartTotal().toFixed(2)}</span></div>
-        <div class="cart-summary-row"><span>Delivery</span><span>${delivery === 0 ? (currentOrderMode === 'pickup' ? 'PICKUP' : '<span style="color:#25D366;font-weight:700">FREE</span>') : 'GH₵' + delivery.toFixed(2)}</span></div>
+        <div class="cart-summary-row"><span>${currentOrderMode === 'pickup' ? 'Order type' : 'Delivery'}</span><span>${currentOrderMode === 'pickup' ? 'PICKUP' : delivery === 0 ? '<span style="color:#25D366;font-weight:700">FREE</span>' : 'GH₵' + delivery.toFixed(2)}</span></div>
         <div class="cart-summary-row total"><span>Total</span><span>GH₵${total.toFixed(2)}</span></div>
-        ${getCartTotal() < 100 ? `<p style="font-size:0.72rem;color:var(--amber);margin-top:6px;text-align:center">Add GH₵${(100-getCartTotal()).toFixed(2)} more for free delivery!</p>` : ''}
+        ${currentOrderMode === 'delivery' && getCartTotal() < 100 ? `<p style="font-size:0.72rem;color:var(--amber);margin-top:6px;text-align:center">Add GH₵${(100-getCartTotal()).toFixed(2)} more for free delivery!</p>` : ''}
       </div>
     `;
   } else if (currentCartTab === 'checkout') {
@@ -658,6 +658,7 @@ async function submitOrder() {
 }
 
 function sendSMSNotification(orderId, total, name, phone, email, address, city, notes, itemsList) {
+  const delivery = getDeliveryFee();
   const smsBody = `CHOP ORDER #${orderId}\nCustomer: ${name}\nPhone: ${phone}\nEmail: ${email || 'Not provided'}\nOrder type: ${currentOrderMode.toUpperCase()}\nAddress: ${currentOrderMode === 'pickup' ? 'Customer pickup at CHOP' : address + ', ' + city}\nItems:\n${itemsList}\nDelivery: ${delivery === 0 ? (currentOrderMode === 'pickup' ? 'PICKUP' : 'FREE') : 'GH₵' + delivery.toFixed(2)}\nTotal: GH₵${total.toFixed(2)}\nNotes: ${notes || 'None'}\nPayment: To be confirmed`;
   window.open(`sms:${SHOP_NUMBER_MTN}?body=${encodeURIComponent(smsBody)}`, '_blank');
 }
@@ -675,8 +676,8 @@ function showReceipt(orderId, total, name, phone, email, address, city, notes, p
     </div>
   `).join('') + `
     <div class="receipt-item">
-      <span>Delivery</span>
-      <span>${delivery === 0 ? 'FREE' : 'GH₵' + delivery.toFixed(2)}</span>
+      <span>${currentOrderMode === 'pickup' ? 'Order type' : 'Delivery'}</span>
+      <span>${currentOrderMode === 'pickup' ? 'PICKUP' : delivery === 0 ? 'FREE' : 'GH₵' + delivery.toFixed(2)}</span>
     </div>
   `;
   document.getElementById('receiptTotal').textContent = `GH₵${total.toFixed(2)}`;
@@ -684,7 +685,7 @@ function showReceipt(orderId, total, name, phone, email, address, city, notes, p
     <div class="receipt-customer-row"><strong>Name:</strong> ${name}</div>
     <div class="receipt-customer-row"><strong>Phone:</strong> ${phone}</div>
     ${email ? `<div class="receipt-customer-row"><strong>Email:</strong> ${email}</div>` : ''}
-    <div class="receipt-customer-row"><strong>Address:</strong> ${address}, ${city}</div>
+    <div class="receipt-customer-row"><strong>${currentOrderMode === 'pickup' ? 'Order type' : 'Address'}:</strong> ${currentOrderMode === 'pickup' ? 'Customer pickup at CHOP' : address + ', ' + city}</div>
     ${notes ? `<div class="receipt-customer-row"><strong>Notes:</strong> ${notes}</div>` : ''}
     <div style="margin-top:0.8rem;padding-top:0.8rem;border-top:1px dashed rgba(39,4,4,0.12)">
       <div style="font-size:0.75rem;font-weight:800;color:var(--dark);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.5rem">Payment</div>
