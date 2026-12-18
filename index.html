@@ -64,8 +64,8 @@
       <i class="fas fa-shopping-bag" style="margin-right:8px"></i>Order Now
     </button>
     <div class="drawer-contact">
-      <div style="color:var(--amber);font-weight:700;margin-bottom:6px">📍 Elmina, Ghana</div>
-      055 461 1569<br>053 832 5214
+      <div data-chop-location-text style="color:var(--amber);font-weight:700;margin-bottom:6px">📍 Elmina, Ghana</div>
+      <span data-chop-whatsapp-text>055 461 1569</span><br><span data-chop-phone-text>053 832 5214</span>
     </div>
   </div>
 </nav>
@@ -255,23 +255,23 @@
       <p class="section-subtitle dark">Questions about an order? We are easy to reach.</p>
     </div>
     <div class="contact-cards slide-up">
-      <div class="contact-card" onclick="window.open('https://wa.me/233554611569','_blank')">
+      <div class="contact-card" data-chop-whatsapp-card onclick="window.open('https://wa.me/233554611569','_blank')">
         <div class="contact-card-icon green"><i class="fab fa-whatsapp"></i></div>
         <h4>WhatsApp Us</h4>
         <p>Chat with us on WhatsApp for quick orders and inquiries</p>
-        <p style="color:#25D366;font-weight:700;font-size:0.82rem;margin-top:0.5rem">055 461 1569</p>
+        <p data-chop-whatsapp-text style="color:#25D366;font-weight:700;font-size:0.82rem;margin-top:0.5rem">055 461 1569</p>
       </div>
-      <div class="contact-card" onclick="window.open('tel:+233538325214')">
+      <div class="contact-card" data-chop-phone-card onclick="window.open('tel:+233538325214')">
         <div class="contact-card-icon red"><i class="fas fa-phone-alt"></i></div>
         <h4>Call Us</h4>
         <p>Reach us directly on any of our lines for support</p>
-        <p style="color:var(--red);font-weight:700;font-size:0.82rem;margin-top:0.5rem">053 832 5214</p>
+        <p data-chop-phone-text style="color:var(--red);font-weight:700;font-size:0.82rem;margin-top:0.5rem">053 832 5214</p>
       </div>
       <div class="contact-card" role="button" tabindex="0" onclick="openChopChat('I want to request a dish that is not on the menu.')">
         <div class="contact-card-icon amber"><i class="fas fa-envelope"></i></div>
         <h4>Ask CHOP</h4>
         <p>Need help finding a meal or requesting something?</p>
-        <p style="color:var(--amber);font-weight:700;font-size:0.82rem;margin-top:0.5rem">📍 Elmina, Ghana</p>
+        <p data-chop-location-text style="color:var(--amber);font-weight:700;font-size:0.82rem;margin-top:0.5rem">📍 Elmina, Ghana</p>
       </div>
     </div>
     <div class="contact-quick-note slide-up">
@@ -279,7 +279,7 @@
       <p>Tell CHOP what you're craving. We'll help you check with the team.</p>
       <button type="button" class="contact-request-btn" onclick="openChopChat('I want to request a dish that is not on the menu.')">Request a dish <i class="fas fa-arrow-right"></i></button>
     </div>
-    <p class="contact-service-note">Delivery in Elmina & Cape Coast · GH₵5 under GH₵100 · Free from GH₵100 · Pickup is free</p>
+    <p class="contact-service-note" data-chop-delivery-note>Delivery in Elmina & Cape Coast · GH₵5 under GH₵100 · Free from GH₵100 · Pickup is free</p>
   </div>
 </section>
 
@@ -298,10 +298,10 @@
       <a href="#menu">Menu</a><a href="#deals">Specials</a><a href="#about">About</a><a href="#contact">Contact</a>
     </div>
     <div class="footer-compact-contact">
-      <span><i class="fas fa-clock"></i> Mon–Sat 8AM–11PM · Sun 10AM–9PM</span>
-      <a href="https://wa.me/233554611569" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> 055 461 1569</a>
-      <a href="tel:+233538325214"><i class="fas fa-phone"></i> 053 832 5214</a>
-      <span><i class="fas fa-map-marker-alt"></i> Elmina, Ghana</span>
+      <span data-chop-hours-text><i class="fas fa-clock"></i> Mon–Sat 8AM–11PM · Sun 10AM–9PM</span>
+      <a data-chop-whatsapp href="https://wa.me/233554611569" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> 055 461 1569</a>
+      <a data-chop-phone href="tel:+233538325214"><i class="fas fa-phone"></i> 053 832 5214</a>
+      <span data-chop-location><i class="fas fa-map-marker-alt"></i> Elmina, Ghana</span>
     </div>
   </div>
   <div class="footer-bottom">
@@ -333,7 +333,7 @@
       <input id="chatInput" type="text" maxlength="240" placeholder="Ask us anything..." autocomplete="off" aria-label="Message CHOP" />
       <button type="submit" aria-label="Send message"><i class="fas fa-paper-plane"></i></button>
     </form>
-    <p class="chat-footnote">Need a person? <a href="https://wa.me/233554611569" target="_blank" rel="noopener noreferrer">Chat with our team</a></p>
+    <p class="chat-footnote">Need a person? <a data-chop-whatsapp href="https://wa.me/233554611569" target="_blank" rel="noopener noreferrer">Chat with our team</a></p>
   </section>
 </div>
 
