@@ -1166,7 +1166,7 @@ async function loadPublicSiteContent() {
     db.from('site_sections').select('*').in('state',['approved','published']).order('sort_order')
   ]);
   const result = i => jobs[i].status === 'fulfilled' && !jobs[i].value.error ? jobs[i].value.data : null;
-  const settings = result(0)?.[0];
+  const settings = result(0);
   if (settings) {
     SHOP_WHATSAPP = String(settings.whatsapp_number || SHOP_WHATSAPP).replace(/\D/g,'');
     chopDeliveryFee = Number(settings.delivery_fee ?? chopDeliveryFee);
@@ -1180,7 +1180,7 @@ async function loadPublicSiteContent() {
   const menuRows = result(1);
   if (menuRows?.length) {
     menuItems.splice(0,menuItems.length,...menuRows.map((row,index) => ({
-      id:10000+index,dbId:row.id,category:row.menu_categories?.name||'Menu',available:row.is_available,
+      id:10000+index,dbId:row.id,category:row.category_name||row.menu_categories?.name||'Menu',available:row.is_available,
       name:row.name,desc:row.description||'',price:Number(row.price),oldPrice:null,hot:Boolean(row.is_featured),
       img:safeManagedImage(row.image_url)||IMG.riceBeanStew
     })));
