@@ -1939,3 +1939,13 @@ body.chop-order-open .cart-overlay { z-index: 2200; }
   .order-step strong { font-size:.68rem; }
   .order-step small { font-size:.58rem; }
 }
+
+
+/* Keep the CHOP helper on the opposite side from primary order actions. */
+.chop-chat{left:22px;right:auto;bottom:24px}
+.chat-panel{left:0;right:auto;transform-origin:bottom left}
+.chop-chat.open .chat-panel{transform:translateY(0) scale(1)}
+@media(max-width:760px){
+  .chop-chat{left:14px;right:auto;bottom:calc(92px + env(safe-area-inset-bottom))}
+  .chat-panel{left:0;right:auto;width:min(365px,calc(100vw - 28px))}
+}
