@@ -258,7 +258,7 @@ end $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['hero_slides','menu_items','deals','posts','site_sections','orders'] loop
+  foreach t in array array['site_settings','menu_categories','hero_slides','menu_items','deals','posts','site_sections','orders'] loop
     execute format('drop trigger if exists audit_chop_change on public.%I', t);
     execute format('create trigger audit_chop_change after insert or update or delete on public.%I for each row execute function public.log_chop_change()', t);
   end loop;
@@ -338,6 +338,27 @@ $$;
 
 revoke all on function public.create_public_order(jsonb) from public;
 grant execute on function public.create_public_order(jsonb) to anon, authenticated;
+
+
+-- Editors can submit drafts for approval, but only administrators can publish them.
+create or replace function public.enforce_chop_approval()
+returns trigger language plpgsql security definer set search_path = public
+as $
+begin
+  if auth.uid() is not null and not public.is_chop_admin() and new.state in ('approved','published') then
+    raise exception 'Only a CHOP administrator can approve or publish content';
+  end if;
+  return new;
+end $;
+
+do $
+declare t text;
+begin
+  foreach t in array array['hero_slides','menu_items','deals','posts','site_sections'] loop
+    execute format('drop trigger if exists enforce_chop_approval on public.%I', t);
+    execute format('create trigger enforce_chop_approval before insert or update on public.%I for each row execute function public.enforce_chop_approval()', t);
+  end loop;
+end $;
 
 -- Row Level Security on every application table.
 alter table public.profiles enable row level security;
