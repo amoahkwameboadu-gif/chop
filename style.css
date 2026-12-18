@@ -1355,3 +1355,14 @@
   .menu-search { width: 100%; }
   .menu-tools-note { text-align: left; }
 }
+
+
+/* Deal cards now participate in the same cart as menu items. */
+.deal-add-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: .8rem; padding: 9px 14px; border: 0; border-radius: 10px;
+  background: var(--red); color: #fff; cursor: pointer;
+  font: 800 .72rem 'Montserrat',sans-serif; letter-spacing: .3px;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.deal-add-btn:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255,0,0,.2); }
