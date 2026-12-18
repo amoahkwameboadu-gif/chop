@@ -196,7 +196,7 @@ const deals = [
 const promoMessages = [
   '🔥 Free Delivery on Orders Over GH₵100',
   '⚡ Fresh Waakye — Served Daily!',
-  '🎉 Kenkey Combo Deal — GH₵40 Only!',
+  '🎉 Kenkey Combo Deal — GH₵70!',
   '📍 Delivering in Elmina & Cape Coast',
   '🍽️ Authentic Ghanaian Meals — Made Fresh',
   '💯 Real Ghanaian Flavours, Zero Compromise',
@@ -235,8 +235,8 @@ function buildPromoStrip() {
 // ============================================================
 function buildDeals() {
   const grid = document.getElementById('dealsGrid');
-  grid.innerHTML = deals.map(d => `
-    <div class="deal-card" onclick="showToast('Deal added to inquiry!')">
+  grid.innerHTML = deals.map((d, index) => `
+    <div class="deal-card">
       <div class="deal-img-wrap">
         <img src="${d.img}" alt="${d.name}" />
       </div>
@@ -245,9 +245,23 @@ function buildDeals() {
         <div class="deal-name">${d.name}</div>
         <div class="deal-desc">${d.desc}</div>
         <div class="deal-price">GH₵${d.price} <span>GH₵${d.original}</span></div>
+        <button class="deal-add-btn" type="button" onclick="addDealToCart(${index})"><i class="fas fa-plus"></i> Add deal</button>
       </div>
     </div>
   `).join('');
+}
+
+function addDealToCart(index) {
+  const deal = deals[index];
+  if (!deal) return;
+  const id = 1000 + index;
+  const existing = cart.find(item => item.id === id);
+  if (existing) existing.qty += 1;
+  else cart.push({ ...deal, id, category: 'Deals', available: true, qty: 1 });
+  updateCart();
+  buildMenuGrid();
+  showToast(`${deal.name} added to your order!`);
+  animateCartCount();
 }
 
 // ============================================================
