@@ -131,7 +131,11 @@
     const [name,label,type,required,options]=field;
     if(type==='checkbox') return '<label class="check-row wide"><input type="checkbox" name="'+name+'" '+(value?'checked':'')+'> '+escapeHtml(label)+'</label>';
     if(type==='file') return '<label class="wide">'+escapeHtml(label)+'<input type="file" name="'+name+'" accept="image/png,image/jpeg,image/webp"></label>';
-    if(type==='select') return '<label>'+escapeHtml(label)+'<select name="'+name+'">'+options.map(v=>'<option '+(v===value?'selected':'')+' value="'+v+'">'+v+'</option>').join('')+'</select></label>';
+    if(type==='select') {
+      const allowed=(name==='state'&&currentRole!=='admin')?options.filter(v=>!['approved','published'].includes(v)):options;
+      const selected=value&&allowed.includes(value)?value:allowed[0];
+      return '<label>'+escapeHtml(label)+'<select name="'+name+'">'+allowed.map(v=>'<option '+(v===selected?'selected':'')+' value="'+v+'">'+v+'</option>').join('')+'</select></label>';
+    }
     if(type==='textarea') return '<label class="wide">'+escapeHtml(label)+'<textarea name="'+name+'" '+(required?'required':'')+'>'+escapeHtml(typeof value==='object'?JSON.stringify(value,null,2):value||'')+'</textarea></label>';
     return '<label class="'+(name==='description'||name==='body'||name==='excerpt'||name==='content'?'wide':'')+'">'+escapeHtml(label)+'<input type="'+(type==='number'?'number':type==='datetime-local'?'datetime-local':type==='url'?'url':'text')+'" name="'+name+'" value="'+escapeHtml(type==='datetime-local'&&value?value.slice(0,16):value??'')+'" '+(required?'required':'')+(type==='number'?' step="0.01" min="0"':'')+'></label>';
   }
@@ -222,7 +226,10 @@
     if(currentRole!=='admin'){notify('Only an administrator can approve or reject content.');return;}
     const {data:approval,error}=await db.from('content_approvals').select('*').eq('id',id).single();if(error){notify(error.message);return;}
     const map={hero_slide:'hero_slides',menu_item:'menu_items',deal:'deals',post:'posts',site_section:'site_sections'};
-    const {error:updateError}=await db.from(map[approval.entity_type]).update({state:state==='approved'?'approved':'rejected'}).eq('id',approval.entity_id);
+    const publishState=approval.entity_type==='post'&&state==='approved'?'published':(state==='approved'?'approved':'rejected');
+    const contentPatch={state:publishState};
+    if(publishState==='published')contentPatch.published_at=new Date().toISOString();
+    const {error:updateError}=await db.from(map[approval.entity_type]).update(contentPatch).eq('id',approval.entity_id);
     if(updateError){notify(updateError.message);return;}
     const {error:approvalError}=await db.from('content_approvals').update({state,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq('id',id);
     if(approvalError)notify(approvalError.message);else{notify('Approval updated.');await loadAll();}
