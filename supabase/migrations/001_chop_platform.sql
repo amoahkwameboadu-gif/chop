@@ -364,7 +364,7 @@ drop policy if exists "admin edits settings" on public.site_settings;
 create policy "admin edits settings" on public.site_settings for update to authenticated using (public.is_chop_admin()) with check (public.is_chop_admin());
 
 drop policy if exists "public reads approved hero" on public.hero_slides;
-create policy "public reads approved hero" on public.hero_slides for select to anon, authenticated using (is_active and state in ('approved','published'));
+create policy "public reads approved hero" on public.hero_slides for select to anon, authenticated using (state in ('approved','published'));
 drop policy if exists "staff manages hero" on public.hero_slides;
 create policy "staff manages hero" on public.hero_slides for all to authenticated using (public.is_chop_editor()) with check (public.is_chop_editor());
 
@@ -374,13 +374,13 @@ drop policy if exists "editors manage categories" on public.menu_categories;
 create policy "editors manage categories" on public.menu_categories for all to authenticated using (public.is_chop_editor()) with check (public.is_chop_editor());
 
 drop policy if exists "public reads available menu" on public.menu_items;
-create policy "public reads available menu" on public.menu_items for select to anon, authenticated using (is_available and state in ('approved','published'));
+create policy "public reads available menu" on public.menu_items for select to anon, authenticated using (state in ('approved','published'));
 drop policy if exists "editors manage menu" on public.menu_items;
 create policy "editors manage menu" on public.menu_items for all to authenticated using (public.is_chop_editor()) with check (public.is_chop_editor());
 
 drop policy if exists "public reads current deals" on public.deals;
 create policy "public reads current deals" on public.deals for select to anon, authenticated using (
-  is_active and state in ('approved','published') and (starts_at is null or starts_at <= now()) and (ends_at is null or ends_at >= now())
+  state in ('approved','published') and (starts_at is null or starts_at <= now()) and (ends_at is null or ends_at >= now())
 );
 drop policy if exists "editors manage deals" on public.deals;
 create policy "editors manage deals" on public.deals for all to authenticated using (public.is_chop_editor()) with check (public.is_chop_editor());
