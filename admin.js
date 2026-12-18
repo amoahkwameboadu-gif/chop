@@ -173,7 +173,7 @@
       payload.updated_at=new Date().toISOString();
       let savedId=id;
       if(id){const {error}=await db.from(cfg.table).update(payload).eq('id',id);if(error)throw error;}
-      else {payload.created_by=currentUser.id; if(key==='posts')payload.author_id=currentUser.id; if(key==='sections')payload.updated_by=currentUser.id; const {data,error}=await db.from(cfg.table).insert(payload).select('id').single();if(error)throw error;savedId=data.id;}
+      else {if(['menu','deals','hero'].includes(key))payload.created_by=currentUser.id; if(key==='posts')payload.author_id=currentUser.id; if(key==='sections')payload.updated_by=currentUser.id; const {data,error}=await db.from(cfg.table).insert(payload).select('id').single();if(error)throw error;savedId=data.id;}
       if(payload.state==='pending'&&savedId){
         const entityType={hero:'hero_slide',menu:'menu_item',deals:'deal',posts:'post',sections:'site_section'}[key];
         const {data:existing}=await db.from('content_approvals').select('id').eq('entity_type',entityType).eq('entity_id',savedId).eq('state','pending').limit(1);
@@ -184,7 +184,7 @@
   });
   document.addEventListener('click',async e=>{
     const edit=e.target.closest('[data-edit]');if(edit)openEditor(edit.dataset.edit,edit.dataset.id);
-    const del=e.target.closest('[data-delete]');if(del){const cfg=tables[del.dataset.delete];if(!confirm('Delete this record? This cannot be undone.'))return;const {error}=await db.from(cfg.table).delete().eq('id',del.dataset.id);if(error)notify(error.message);else{notify('Record deleted.');await loadAll();}}
+    const del=e.target.closest('[data-delete]');if(del){const cfg=tables[del.dataset.delete];if(!cfg){notify('Unknown content type.');return;}if(currentRole==='support'){notify('Your role is read-only for website content.');return;}if(!confirm('Delete this record? This cannot be undone.'))return;try{const {error}=await db.from(cfg.table).delete().eq('id',del.dataset.id);if(error)throw error;notify('Record deleted.');await loadAll();}catch(err){notify(err.message||'Unable to delete this record.');}}
     const order=e.target.closest('[data-order]');if(order)openOrder(order.dataset.order);
     const approval=e.target.closest('[data-approval]');if(approval)reviewApproval(approval.dataset.approval,approval.dataset.state);
   });
