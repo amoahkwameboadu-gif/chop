@@ -660,7 +660,7 @@ function sendWhatsAppOrder(orderId, total, name, phone, email, address, city, no
   const delivery = getDeliveryFee();
   const smsBody = `CHOP ORDER #${orderId}\nCustomer: ${name}\nPhone: ${phone}\nEmail: ${email || 'Not provided'}\nOrder type: ${currentOrderMode.toUpperCase()}\nAddress: ${currentOrderMode === 'pickup' ? 'Customer pickup at CHOP' : address + ', ' + city}\nItems:\n${itemsList}\nDelivery: ${delivery === 0 ? (currentOrderMode === 'pickup' ? 'PICKUP' : 'FREE') : 'GH₵' + delivery.toFixed(2)}\nTotal: GH₵${total.toFixed(2)}\nNotes: ${notes || 'None'}\nPayment: To be confirmed`;
   const whatsappUrl = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(smsBody)}`;
-  const opened = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  const opened = window.open(whatsappUrl, '_blank');
   if (!opened) window.location.href = whatsappUrl;
 }
 
