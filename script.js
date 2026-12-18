@@ -228,20 +228,33 @@ function buildPromoStrip() {
 // ============================================================
 function buildDeals() {
   const grid = document.getElementById('dealsGrid');
-  grid.innerHTML = deals.map((d, index) => `
-    <div class="deal-card">
-      <div class="deal-img-wrap">
-        <img src="${d.img}" alt="${d.name}" />
-      </div>
-      <div class="deal-info">
-        <span class="deal-badge">${d.badge}</span>
-        <div class="deal-name">${d.name}</div>
-        <div class="deal-desc">${d.desc}</div>
-        <div class="deal-price">GH₵${d.price} <span>GH₵${d.original}</span></div>
-        <button class="deal-add-btn" type="button" onclick="addDealToCart(${index})"><i class="fas fa-plus"></i> Add deal</button>
-      </div>
-    </div>
-  `).join('');
+  const scriptLines = ['made for sharing', 'a Ghanaian classic', 'comfort in every bite', 'made to pass around'];
+  grid.innerHTML = deals.map((d, index) => {
+    const saving = Math.max(0, Number(d.original) - Number(d.price));
+    return `
+      <article class="deal-card card-reveal" style="--deal-order:${index}">
+        <div class="deal-img-wrap">
+          <img src="${d.img}" alt="${d.name}" loading="lazy" />
+          <div class="deal-photo-shade"></div>
+          <span class="deal-badge">${d.badge}</span>
+          <span class="deal-photo-caption">CHOP SPECIAL</span>
+        </div>
+        <div class="deal-info">
+          <span class="deal-script-line">${scriptLines[index] || 'a little extra goodness'}</span>
+          <h3 class="deal-name">${d.name}</h3>
+          <p class="deal-desc">${d.desc}</p>
+          <div class="deal-action-row">
+            <div>
+              <div class="deal-price">GH₵${d.price} <span>GH₵${d.original}</span></div>
+              <span class="deal-saving">You save GH₵${saving}</span>
+            </div>
+            <button class="deal-add-btn" type="button" aria-label="Add ${d.name} to order" onclick="addDealToCart(${index})"><span>Add to order</span><i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+  initCardAnimations();
 }
 
 function addDealToCart(index) {
@@ -311,7 +324,7 @@ function buildMenuGrid() {
     const qty = cartItem ? cartItem.qty : 0;
     const isAvail = item.available !== false;
     return `
-      <div class="food-card${!isAvail ? ' unavailable' : ''}" id="card-${item.id}">
+      <article class="food-card card-reveal${!isAvail ? ' unavailable' : ''}" id="card-${item.id}">
         <div class="food-card-img-wrap">
           <img src="${item.img}" alt="${item.name}" style="${!isAvail ? 'filter: grayscale(0.6) brightness(0.65);' : ''}" />
           <span class="food-category-badge">${item.category}</span>
@@ -338,9 +351,10 @@ function buildMenuGrid() {
             }
           </div>
         </div>
-      </div>
+      </article>
     `;
   }).join('');
+  initCardAnimations();
 }
 
 // ============================================================
@@ -441,7 +455,15 @@ function animateCartCount() {
 // ============================================================
 //  CART SIDEBAR
 // ============================================================
+function setChopChatOrderState(inOrderFlow) {
+  const chat = document.getElementById('chopChat');
+  if (!chat) return;
+  chat.classList.toggle('order-flow', Boolean(inOrderFlow));
+  if (inOrderFlow) toggleChopChat(false);
+}
+
 function openCart() {
+  setChopChatOrderState(true);
   document.getElementById('cart-sidebar').classList.add('open');
   document.getElementById('cartOverlay').classList.add('show');
   document.body.style.overflow = 'hidden';
@@ -450,6 +472,8 @@ function openCart() {
 }
 
 function closeCart() {
+  const receiptOpen = document.getElementById('receiptModal')?.classList.contains('show');
+  if (!receiptOpen) setChopChatOrderState(false);
   document.getElementById('cart-sidebar').classList.remove('open');
   document.getElementById('cartOverlay').classList.remove('show');
   document.body.style.overflow = '';
@@ -747,6 +771,7 @@ function selectPayMethod(method) {
 
 function closeReceipt() {
   document.getElementById('receiptModal').classList.remove('show');
+  setChopChatOrderState(false);
   cart = [];
   updateCart();
   buildMenuGrid();
@@ -1036,6 +1061,30 @@ function submitFeedback(e) {
   setTimeout(() => { window.open(`https://wa.me/233554611569?text=${encodeURIComponent(waMsg)}`, '_blank'); hideGlobalLoading(); }, 600);
   showToast('Thanks for your feedback, ' + name + '! 🙏');
   document.getElementById('feedbackForm').reset();
+}
+
+
+// ============================================================
+//  FOOD CARD REVEALS — subtle, staggered and scroll-aware
+// ============================================================
+let chopCardObserver = null;
+function initCardAnimations() {
+  const cards = document.querySelectorAll('.card-reveal:not(.is-revealed)');
+  if (!cards.length) return;
+  if (!('IntersectionObserver' in window)) {
+    cards.forEach(card => card.classList.add('is-revealed'));
+    return;
+  }
+  if (!chopCardObserver) {
+    chopCardObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-revealed');
+        chopCardObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+  }
+  cards.forEach(card => chopCardObserver.observe(card));
 }
 
 // ============================================================
