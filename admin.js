@@ -206,8 +206,12 @@
     if(error)notify(error.message);else{notify('Internal note saved.');$('orderInternalNote').value='';openOrder(activeOrder.id);}
   });
   $('openWhatsAppReply').addEventListener('click',()=>{
-    if(!activeOrder)return;const message='Hello '+activeOrder.customer_name+', this is CHOP regarding order '+activeOrder.order_number+'. ';
-    window.open('https://wa.me/'+String(activeOrder.customer_phone).replace(/\D/g,'')+'?text='+encodeURIComponent(message),'_blank','noopener');
+    if(!activeOrder)return;
+    const message=$('whatsappReplyText').value.trim();
+    if(!message){notify('Write a message to the customer first.');return;}
+    let phone=String(activeOrder.customer_phone).replace(/\D/g,'');
+    if(phone.startsWith('0'))phone='233'+phone.slice(1);
+    window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
   });
 
   async function loadApprovals(){const {data,error}=await db.from('content_approvals').select('*').eq('state','pending').order('requested_at',{ascending:false});if(error){$('approvalsTable').innerHTML=empty(error.message);return;}renderApprovals(data||[]);}
