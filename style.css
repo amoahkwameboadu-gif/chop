@@ -1537,3 +1537,61 @@ h1, h2, h3, .section-title, .hero-title, .cart-header h3 {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* CHOP calm editorial redesign: Luna-inspired restraint, CHOP identity retained. */
+:root{--font-body:'DM Sans',Arial,sans-serif;--font-display:'Playfair Display',Georgia,serif;--chop-paper:#fbf8f4;--chop-line:rgba(39,4,4,.13)}
+body,button,input,select,textarea{font-family:var(--font-body)}
+h1,h2,h3,h4,.section-title,.hero-title{font-family:var(--font-display);font-weight:600;letter-spacing:-.025em}
+#navbar{background:#fff;box-shadow:0 1px 0 var(--chop-line);padding:0 clamp(20px,5vw,76px);height:78px}
+#navbar.scrolled{height:70px;box-shadow:0 1px 0 var(--chop-line)}
+.nav-links{gap:clamp(20px,2.8vw,42px)}.nav-links a{font-size:.82rem;font-weight:500;letter-spacing:0}
+.nav-logo-text{font-family:var(--font-display);font-size:1.65rem}
+#hero.hero-clean{min-height:0;padding:78px clamp(20px,5vw,76px) 72px;background:var(--chop-paper);color:var(--dark)}
+.hero-clean .hero-content{max-width:1320px;margin:0 auto;padding:0;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(38px,7vw,110px);align-items:center}
+.hero-clean .hero-eyebrow{margin:0 0 22px;color:var(--red);font-size:.72rem;font-weight:700;letter-spacing:.16em}
+.hero-clean .hero-title{max-width:650px;margin:0;color:var(--dark);font-size:clamp(3.5rem,6.4vw,6.3rem);line-height:.99;font-weight:600;letter-spacing:-.055em}
+.hero-clean .hero-title .brand{color:var(--red)}
+.hero-clean .hero-subtitle{margin:24px 0 10px;color:var(--dark);font:600 1.12rem var(--font-body)}
+.hero-clean .hero-desc{max-width:490px;margin:0;color:rgba(39,4,4,.68);font-size:.98rem;line-height:1.85}
+.hero-clean .hero-cta{margin-top:30px;gap:12px}
+.hero-clean .btn-hero-primary,.hero-clean .btn-hero-secondary{min-height:48px;padding:0 22px;border-radius:3px;box-shadow:none;font:600 .83rem var(--font-body);letter-spacing:0;transform:none}
+.hero-clean .btn-hero-primary{background:var(--red);color:#fff}
+.hero-clean .btn-hero-secondary{background:transparent;border:1px solid var(--dark);color:var(--dark)}
+.hero-clean .hero-image-wrapper{width:100%;max-width:none}
+.hero-clean .hero-food-img{display:block;width:100%;height:clamp(350px,42vw,570px);object-fit:cover;border-radius:0;box-shadow:none}
+#promo-strip{background:var(--dark);border:0;padding:12px 20px}
+#promo-strip .promo-track{position:static;display:flex;justify-content:center;flex-wrap:wrap;gap:8px 30px;width:100%;transform:none!important;animation:none!important}
+#promo-strip .promo-item{font-size:.72rem;color:rgba(255,255,255,.88);white-space:normal}
+#promo-strip .promo-item i,#promo-strip .promo-dot{display:none}
+#deals,#menu,#about,#contact{padding:clamp(64px,8vw,108px) clamp(20px,5vw,76px)}
+.section-header{margin:0 auto 42px;max-width:760px;text-align:center}
+.section-tag{display:inline-block;padding:0;margin-bottom:14px;border:0;border-radius:0;background:transparent!important;color:var(--red)!important;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.section-title{font-size:clamp(2.2rem,4vw,3.5rem);line-height:1.1}
+.section-subtitle{max-width:560px;margin:13px auto 0;font-size:.9rem;color:rgba(39,4,4,.62)}
+.deals-grid,.menu-container,.about-container,.contact-container,.footer-container{max-width:1320px}
+.deals-grid{gap:20px}
+.deal-card,.food-card,.contact-card,.feedback-form-wrap{border:1px solid var(--chop-line);border-radius:3px;box-shadow:none!important;background:#fff}
+.deal-card{padding:0}.deal-img-wrap{width:100%;height:220px;border-radius:0}.deal-info{padding:20px 22px 24px}
+.deal-badge,.food-category-badge{border-radius:2px;box-shadow:none}
+.deal-add-btn,.btn-add-cart,.btn-feedback-submit,.btn-order-now{border-radius:3px;box-shadow:none}
+.food-card{overflow:hidden}.food-card:hover,.deal-card:hover{transform:none;box-shadow:none!important}
+.food-card-img-wrap{border-radius:0}.food-card-img-wrap img,.deal-img-wrap img{transition:none}
+.food-card:hover .food-card-img-wrap img,.deal-card:hover .deal-img-wrap img{transform:none}
+.order-mode-panel,.menu-search{border-radius:3px;box-shadow:none}
+.order-mode-btn,.tab-btn{border-radius:3px;box-shadow:none!important}
+#about{background:var(--dark)}#about .section-title{color:#fff}
+#contact{background:var(--chop-paper)}
+.contact-card{padding:28px 22px}.contact-card-icon{border-radius:3px}
+.feedback-form-wrap{padding:clamp(22px,4vw,42px)}
+#footer{background:#270404;border-top:0;padding:70px clamp(20px,5vw,76px) 20px}
+.footer-grid{grid-template-columns:1.4fr .75fr .8fr 1fr;gap:clamp(28px,4vw,60px);padding-bottom:48px}
+.footer-logo-icon{border-radius:0;border:0;background:transparent}
+.footer-desc{font-size:.84rem;line-height:1.8}
+.footer-delivery{padding:0;border:0;border-radius:0;background:transparent}
+.footer-col h4{font-family:var(--font-body);font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.footer-links{gap:.72rem}.footer-links a{font-size:.8rem}
+.footer-contact-icon{border-radius:2px}.footer-bottom{border-top:1px solid rgba(255,255,255,.2)}
+@media(max-width:900px){.hero-clean .hero-content{grid-template-columns:1fr 1fr;gap:30px}.footer-grid{grid-template-columns:1.2fr 1fr 1fr}.footer-contact-col{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.footer-contact-col h4{grid-column:1/-1}}
+@media(max-width:640px){#navbar{height:66px;padding-inline:16px}#hero.hero-clean{padding:52px 20px 44px}.hero-clean .hero-content{grid-template-columns:1fr;gap:32px}.hero-clean .hero-title{font-size:clamp(3.2rem,14vw,4.6rem)}.hero-clean .hero-food-img{height:300px}.hero-clean .hero-cta{flex-wrap:wrap}#deals,#menu,#about,#contact{padding:58px 18px}.section-header{margin-bottom:30px}.footer-grid{grid-template-columns:1fr 1fr;gap:30px 22px}.footer-brand,.footer-contact-col{grid-column:1/-1}.footer-contact-col{display:block}.footer-bottom{gap:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
