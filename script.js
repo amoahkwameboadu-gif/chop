@@ -221,8 +221,7 @@ let menuSearchQuery = '';
 // ============================================================
 function buildPromoStrip() {
   const track = document.getElementById('promoTrack');
-  const doubled = [...promoMessages, ...promoMessages];
-  track.innerHTML = doubled.map(msg => `
+  track.innerHTML = promoMessages.map(msg => `
     <div class="promo-item">
       <i class="fas fa-star"></i>${msg}
       <span class="promo-dot"></span>
