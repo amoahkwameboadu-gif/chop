@@ -1301,3 +1301,57 @@
       display: flex; align-items: center; justify-content: center;
       pointer-events: auto;
     }
+
+
+/* ===== ORDERING UX ADDITIONS ===== */
+.order-mode-panel {
+  max-width: 1200px; margin: 0 auto 1.25rem;
+  padding: 1.15rem 1.25rem; border: 1px solid rgba(39,4,4,.09);
+  border-radius: 18px; background: #fff;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  box-shadow: 0 8px 28px rgba(39,4,4,.055);
+}
+.order-mode-copy { display: flex; flex-direction: column; gap: 5px; }
+.order-mode-copy strong { font-size: .92rem; color: var(--dark); }
+.order-mode-copy span { font-size: .75rem; color: rgba(39,4,4,.55); }
+.order-mode-options { display: flex; gap: .55rem; }
+.order-mode-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 112px; padding: 11px 16px; border-radius: 12px;
+  border: 1.5px solid rgba(39,4,4,.13); background: #fff; color: var(--dark);
+  font: 700 .78rem 'Montserrat',sans-serif; cursor: pointer; transition: .2s ease;
+}
+.order-mode-btn i { color: var(--red); }
+.order-mode-btn.active {
+  border-color: var(--red); background: rgba(255,0,0,.055);
+  box-shadow: 0 0 0 3px rgba(255,0,0,.07);
+}
+.menu-tools {
+  max-width: 1200px; margin: 0 auto 1.25rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.menu-search {
+  display: flex; align-items: center; gap: 11px; width: min(100%, 470px);
+  padding: 0 15px; min-height: 48px; border-radius: 13px;
+  border: 1px solid rgba(39,4,4,.12); background: #fff;
+  color: rgba(39,4,4,.45); box-shadow: 0 5px 18px rgba(39,4,4,.035);
+}
+.menu-search:focus-within { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255,0,0,.07); }
+.menu-search input {
+  width: 100%; border: 0; outline: 0; background: transparent;
+  color: var(--dark); font: 500 .82rem 'Montserrat',sans-serif;
+}
+.menu-search input::placeholder { color: rgba(39,4,4,.4); }
+.menu-tools-note { color: rgba(39,4,4,.5); font-size: .73rem; font-weight: 600; text-align: right; }
+.menu-empty-state {
+  grid-column: 1/-1; padding: 2.5rem 1rem; text-align: center;
+  border: 1px dashed rgba(39,4,4,.2); border-radius: 18px; color: rgba(39,4,4,.6);
+}
+@media (max-width: 640px) {
+  .order-mode-panel { align-items: stretch; flex-direction: column; padding: 1rem; }
+  .order-mode-options { display: grid; grid-template-columns: 1fr 1fr; }
+  .order-mode-btn { min-width: 0; padding: 11px 8px; }
+  .menu-tools { align-items: stretch; flex-direction: column; }
+  .menu-search { width: 100%; }
+  .menu-tools-note { text-align: left; }
+}
