@@ -97,6 +97,7 @@ create table if not exists public.menu_items (
   id uuid primary key default gen_random_uuid(),
   category_id uuid references public.menu_categories(id) on delete set null,
   item_key text unique,
+  category_name text not null default 'Menu',
   name text not null,
   description text,
   price numeric(10,2) not null check (price >= 0),
