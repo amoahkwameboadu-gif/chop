@@ -343,22 +343,22 @@ grant execute on function public.create_public_order(jsonb) to anon, authenticat
 -- Editors can submit drafts for approval, but only administrators can publish them.
 create or replace function public.enforce_chop_approval()
 returns trigger language plpgsql security definer set search_path = public
-as $
+as $$
 begin
   if auth.uid() is not null and not public.is_chop_admin() and new.state in ('approved','published') then
     raise exception 'Only a CHOP administrator can approve or publish content';
   end if;
   return new;
-end $;
+end $$;
 
-do $
+do $$
 declare t text;
 begin
   foreach t in array array['hero_slides','menu_items','deals','posts','site_sections'] loop
     execute format('drop trigger if exists enforce_chop_approval on public.%I', t);
     execute format('create trigger enforce_chop_approval before insert or update on public.%I for each row execute function public.enforce_chop_approval()', t);
   end loop;
-end $;
+end $$;
 
 -- Row Level Security on every application table.
 alter table public.profiles enable row level security;
