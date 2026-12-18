@@ -193,7 +193,7 @@
     if(error){notify(error.message);return;} activeOrder=order;
     $('orderDialogTitle').textContent=order.order_number+' · '+order.customer_name;
     $('orderDialogBody').innerHTML='<div class="order-meta"><p><b>'+escapeHtml(order.customer_phone)+'</b> · '+escapeHtml(order.order_mode)+' · '+money(order.total)+'</p><p>'+escapeHtml(order.delivery_address||'Customer pickup')+' '+escapeHtml(order.delivery_area||'')+'</p><p>'+escapeHtml(order.customer_notes||'No customer notes')+'</p><label>Order status<select id="detailOrderStatus">'+['new','accepted','preparing','ready','out_for_delivery','completed','cancelled'].map(s=>'<option value="'+s+'" '+(order.status===s?'selected':'')+'>'+s.replaceAll('_',' ')+'</option>').join('')+'</select></label><button class="small-btn" id="saveOrderStatus">Save status</button><hr><b>Items</b>'+((items||[]).map(i=>'<p>'+escapeHtml(i.item_name)+' × '+i.quantity+' <span style="float:right">'+money(i.line_total)+'</span></p>').join('')||'<p>No item details.</p>')+'<hr><b>Internal conversation notes</b>'+((messages||[]).map(m=>'<p class="subline">'+escapeHtml(m.sender_type)+' · '+escapeHtml(date(m.created_at))+'<br>'+escapeHtml(m.message)+'</p>').join('')||'<p class="subline">No notes yet.</p>')+'</div>';
-    $('orderInternalNote').value=''; $('orderDialog').showModal();
+    $('orderInternalNote').value=''; $('whatsappReplyText').value='Hello '+order.customer_name+', this is CHOP regarding order '+order.order_number+'. '; $('orderDialog').showModal();
     $('saveOrderStatus').addEventListener('click',saveOrderStatus,{once:true});
   }
   async function saveOrderStatus(){
