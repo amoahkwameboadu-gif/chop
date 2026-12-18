@@ -1054,7 +1054,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
     const preloader = document.getElementById('preloader');
     if (preloader) preloader.classList.add('hidden');
-  }, 1800);
+  }, 850);
 });
 
 // Fallback: hide preloader after 4s max (prevents stuck loader)
@@ -1063,7 +1063,7 @@ setTimeout(() => {
   if (preloader && !preloader.classList.contains('hidden')) {
     preloader.classList.add('hidden');
   }
-}, 4000);
+}, 2500);
 
 // ============================================================
 //  GLOBAL LOADING HELPER
