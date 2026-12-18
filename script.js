@@ -194,14 +194,10 @@ const deals = [
 //  PROMO MESSAGES
 // ============================================================
 const promoMessages = [
-  '🔥 Free Delivery on Orders Over GH₵100',
-  '⚡ Fresh Waakye — Served Daily!',
-  '🎉 Kenkey Combo Deal — GH₵70!',
-  '📍 Delivering in Elmina & Cape Coast',
-  '🍽️ Authentic Ghanaian Meals — Made Fresh',
-  '💯 Real Ghanaian Flavours, Zero Compromise',
-  '🚀 Order via WhatsApp — Fast & Easy',
-  '🏆 Rated 4.9★ by Our Customers',
+  'Free delivery on orders of GH₵100 or more',
+  'Kenkey Combo Deal — GH₵70',
+  'Pickup and delivery in Elmina & Cape Coast',
+  'Order simply through CHOP WhatsApp checkout'
 ];
 
 // ============================================================
@@ -221,12 +217,10 @@ let menuSearchQuery = '';
 // ============================================================
 function buildPromoStrip() {
   const track = document.getElementById('promoTrack');
-  track.innerHTML = promoMessages.map(msg => `
-    <div class="promo-item">
-      <i class="fas fa-star"></i>${msg}
-      <span class="promo-dot"></span>
-    </div>
+  const items = promoMessages.map(msg => `
+    <div class="promo-item"><span>${msg}</span></div>
   `).join('');
+  track.innerHTML = items + items;
 }
 
 // ============================================================
@@ -806,6 +800,229 @@ function initScrollAnimations() {
   document.querySelectorAll('.slide-up').forEach(el => observer.observe(el));
 }
 
+
+// ============================================================
+//  HERO SLIDESHOW — automatic, pauseable and touch friendly
+// ============================================================
+let heroSlideIndex = 0;
+let heroAutoplayTimer = null;
+let heroAutoplayPaused = false;
+const HERO_SLIDE_DURATION = 6500;
+
+function renderHeroSlide(index, restartTimer = true) {
+  const slides = Array.from(document.querySelectorAll('.hero-slide'));
+  const dots = Array.from(document.querySelectorAll('.hero-dot'));
+  if (!slides.length) return;
+  heroSlideIndex = (index + slides.length) % slides.length;
+  slides.forEach((slide, i) => {
+    const active = i === heroSlideIndex;
+    slide.classList.toggle('is-active', active);
+    slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+  });
+  dots.forEach((dot, i) => {
+    const active = i === heroSlideIndex;
+    dot.classList.toggle('active', active);
+    dot.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  const count = document.getElementById('heroCurrent');
+  if (count) count.textContent = String(heroSlideIndex + 1).padStart(2, '0');
+  const progress = document.getElementById('heroProgress');
+  if (progress) {
+    progress.classList.remove('run');
+    progress.style.animation = 'none';
+    void progress.offsetWidth;
+    progress.style.animation = '';
+    if (!heroAutoplayPaused && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) progress.classList.add('run');
+  }
+  if (restartTimer) startHeroAutoplay();
+}
+
+function goHeroSlide(index) {
+  renderHeroSlide(index);
+}
+
+function startHeroAutoplay() {
+  if (heroAutoplayTimer) clearInterval(heroAutoplayTimer);
+  heroAutoplayTimer = null;
+  if (heroAutoplayPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const progress = document.getElementById('heroProgress');
+  if (progress) {
+    progress.classList.remove('run');
+    void progress.offsetWidth;
+    progress.classList.add('run');
+  }
+  heroAutoplayTimer = setInterval(() => renderHeroSlide(heroSlideIndex + 1, false), HERO_SLIDE_DURATION);
+}
+
+function toggleHeroAutoplay() {
+  heroAutoplayPaused = !heroAutoplayPaused;
+  const button = document.getElementById('heroPause');
+  if (button) {
+    button.innerHTML = heroAutoplayPaused ? '<i class="fas fa-play"></i>' : '<i class="fas fa-pause"></i>';
+    button.setAttribute('aria-label', heroAutoplayPaused ? 'Resume slideshow' : 'Pause slideshow');
+  }
+  if (heroAutoplayPaused) {
+    if (heroAutoplayTimer) clearInterval(heroAutoplayTimer);
+    heroAutoplayTimer = null;
+    const progress = document.getElementById('heroProgress');
+    if (progress) progress.classList.remove('run');
+  } else startHeroAutoplay();
+}
+
+function initHeroSlider() {
+  const slider = document.getElementById('hero');
+  if (!slider) return;
+  slider.addEventListener('mouseenter', () => {
+    if (heroAutoplayTimer) clearInterval(heroAutoplayTimer);
+    heroAutoplayTimer = null;
+  });
+  slider.addEventListener('mouseleave', () => {
+    if (!heroAutoplayPaused) startHeroAutoplay();
+  });
+  slider.addEventListener('focusin', () => {
+    if (heroAutoplayTimer) clearInterval(heroAutoplayTimer);
+    heroAutoplayTimer = null;
+  });
+  slider.addEventListener('focusout', () => {
+    if (!heroAutoplayPaused) startHeroAutoplay();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (heroAutoplayTimer) clearInterval(heroAutoplayTimer);
+      heroAutoplayTimer = null;
+    } else if (!heroAutoplayPaused) startHeroAutoplay();
+  });
+  renderHeroSlide(0, false);
+  startHeroAutoplay();
+}
+
+// ============================================================
+//  BUILT-IN CHOP ASSISTANT — menu-aware, honest and helpful
+// ============================================================
+let chatRequestMode = false;
+
+function toggleChopChat(forceOpen) {
+  const wrap = document.getElementById('chopChat');
+  const launcher = document.getElementById('chatLauncher');
+  const panel = document.getElementById('chatPanel');
+  if (!wrap || !launcher || !panel) return;
+  const open = typeof forceOpen === 'boolean' ? forceOpen : !wrap.classList.contains('open');
+  wrap.classList.toggle('open', open);
+  launcher.setAttribute('aria-expanded', open ? 'true' : 'false');
+  panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open) setTimeout(() => document.getElementById('chatInput')?.focus(), 120);
+}
+
+function openChopChat(prefill = '') {
+  toggleChopChat(true);
+  if (prefill) window.setTimeout(() => sendChopChat(prefill), 180);
+}
+
+function addChatMessage(message, who = 'bot', link = '') {
+  const messages = document.getElementById('chatMessages');
+  if (!messages) return;
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-message ' + who;
+  bubble.textContent = message;
+  if (link) {
+    const anchor = document.createElement('a');
+    anchor.href = link;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    anchor.textContent = 'Message the CHOP team on WhatsApp';
+    anchor.style.display = 'block';
+    anchor.style.marginTop = '8px';
+    bubble.appendChild(document.createElement('br'));
+    bubble.appendChild(anchor);
+  }
+  messages.appendChild(bubble);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function chopWhatsAppLink(message) {
+  return 'https://wa.me/' + SHOP_WHATSAPP + '?text=' + encodeURIComponent(message);
+}
+
+function getChopChatReply(raw) {
+  const q = raw.toLowerCase().trim();
+  if (!q) return { text: 'Send me a question and I will do my best to help.' };
+
+  if (chatRequestMode) {
+    chatRequestMode = false;
+    return {
+      text: 'Thanks! I have prepared your request. Send it to our team on WhatsApp so they can let you know if they can make it.',
+      link: chopWhatsAppLink('Hello CHOP! I would like to request this item: ' + raw.trim() + '. Please let me know if you can prepare it and the price.')
+    };
+  }
+
+  if (/request|not on (the )?menu|can.t find|cannot find|something else|special dish/.test(q)) {
+    chatRequestMode = true;
+    return { text: 'No problem! What food or item are you looking for? Tell me its name and I will prepare a request for the CHOP team.' };
+  }
+
+  if (/delivery|deliver|fee|charge|shipping/.test(q)) {
+    return { text: 'We deliver within Elmina and Cape Coast. Delivery is GH₵5 for orders below GH₵100, and free for orders of GH₵100 or more. Pickup has no delivery fee.' };
+  }
+
+  if (/pickup|pick up|collect|collection/.test(q)) {
+    return { text: 'Pickup is available with no delivery fee. Choose Pickup above the menu before adding your items, then complete your order in the cart.' };
+  }
+
+  if (/hour|open|close|time|when/.test(q)) {
+    return { text: 'Our listed hours are Monday–Saturday, 8AM–11PM, and Sunday, 10AM–9PM.' };
+  }
+
+  if (/where|location|address|elmina|cape coast/.test(q)) {
+    return { text: 'CHOP is in Elmina, Ghana, with delivery across Elmina and Cape Coast. For a specific delivery area, please confirm with our team on WhatsApp.' };
+  }
+
+  if (/whatsapp|phone|call|contact|number|speak to|human|person/.test(q)) {
+    return { text: 'You can WhatsApp us on 055 461 1569 or call 053 832 5214. Tap the link below to start a WhatsApp chat.', link: chopWhatsAppLink('Hello CHOP, I need some help please.') };
+  }
+
+  if (/order|how do i|how to/.test(q)) {
+    return { text: 'Choose Pickup or Delivery in the menu, add the items you want, open your cart and complete your details. CHOP will open a WhatsApp order message; please tap Send in WhatsApp to place it.' };
+  }
+
+  if (/deal|special|combo|offer/.test(q)) {
+    const lines = deals.map(d => d.name + ' — GH₵' + d.price).join('\n');
+    return { text: 'Here are the specials listed on the site:\n' + lines + '\nTap “View specials” to see what each deal includes.' };
+  }
+
+  const matched = menuItems.find(item => q.includes(item.name.toLowerCase()) || item.name.toLowerCase().split(/[ &()]+/).filter(w => w.length > 3).some(w => q.includes(w)));
+  if (matched) {
+    return {
+      text: matched.name + ' is listed at GH₵' + matched.price + (matched.available === false ? '. It is currently marked “Coming Soon” on the menu.' : '. It is listed as available on the menu.') + ' Would you like help finding something else?',
+      link: matched.available === false ? chopWhatsAppLink('Hello CHOP, please let me know when ' + matched.name + ' will be available.') : ''
+    };
+  }
+
+  if (/menu|food|eat|hungry|what do you sell/.test(q)) {
+    const available = menuItems.filter(item => item.available !== false);
+    const comingSoon = menuItems.filter(item => item.available === false);
+    return { text: 'Browse rice dishes, traditional meals, gari specials, Akyeke, snacks and drinks. The menu currently marks ' + available.length + ' items as available and ' + comingSoon.length + ' as coming soon. Open the Menu section to browse prices and details.' };
+  }
+
+  return { text: 'I can help with the menu, item prices, deals, delivery, pickup, opening hours and ordering. If you cannot find what you want, ask me to request it or message our team on WhatsApp.', link: chopWhatsAppLink('Hello CHOP, I have a question about your menu.') };
+}
+
+function sendChopChat(message) {
+  const textMessage = String(message || '').trim();
+  if (!textMessage) return;
+  addChatMessage(textMessage, 'user');
+  const input = document.getElementById('chatInput');
+  if (input) input.value = '';
+  const reply = getChopChatReply(textMessage);
+  window.setTimeout(() => addChatMessage(reply.text, 'bot', reply.link || ''), 240);
+}
+
+function submitChopChat(event) {
+  event.preventDefault();
+  const input = document.getElementById('chatInput');
+  if (!input) return;
+  sendChopChat(input.value);
+}
+
 // ============================================================
 //  FEEDBACK FORM
 // ============================================================
@@ -831,12 +1048,13 @@ document.addEventListener('DOMContentLoaded', () => {
   buildMenuGrid();
   setOrderMode(currentOrderMode);
   initScrollAnimations();
+  initHeroSlider();
 
   // Hide preloader after page loads
   setTimeout(() => {
     const preloader = document.getElementById('preloader');
     if (preloader) preloader.classList.add('hidden');
-  }, 1800);
+  }, 850);
 });
 
 // Fallback: hide preloader after 4s max (prevents stuck loader)
@@ -845,7 +1063,7 @@ setTimeout(() => {
   if (preloader && !preloader.classList.contains('hidden')) {
     preloader.classList.add('hidden');
   }
-}, 4000);
+}, 2500);
 
 // ============================================================
 //  GLOBAL LOADING HELPER

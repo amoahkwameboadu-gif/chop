@@ -99,20 +99,59 @@
 </nav>
 
 <!-- HERO -->
-<section id="hero" class="hero-clean">
-  <div class="hero-content">
-    <div class="hero-text">
-      <p class="hero-eyebrow">ELMINA, GHANA</p>
-      <h1 class="hero-title"><span class="brand">CHOP.</span><br />Taste the Vibe</h1>
-      <p class="hero-subtitle">Good food. Good mood.</p>
-      <p class="hero-desc">Enjoy Ghanaian favourites, freshly prepared with flavour and care. Order for pickup in Elmina or delivery across Elmina and Cape Coast.</p>
-      <div class="hero-cta">
-        <button class="btn-hero-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Explore the menu</button>
-        <button class="btn-hero-secondary" onclick="document.getElementById('deals').scrollIntoView({behavior:'smooth'})">See our deals</button>
+<section id="hero" class="hero-clean hero-slider" aria-label="CHOP food highlights">
+  <div class="hero-slides" id="heroSlides">
+    <article class="hero-slide is-active" data-slide="0">
+      <img class="hero-slide-image" src="food images/waakye.jpeg" alt="Ghanaian waakye from CHOP" fetchpriority="high" />
+      <div class="hero-slide-shade"></div>
+      <div class="hero-slide-content">
+        <p class="hero-eyebrow">ELMINA, GHANA</p>
+        <p class="hero-kicker">A taste of home, made with a little extra vibe.</p>
+        <h1 class="hero-title"><span class="brand">CHOP.</span><br />Taste the Vibe</h1>
+        <p class="hero-desc">Your Ghanaian favourites, ready when the cravings call. Choose pickup or delivery in Elmina and Cape Coast.</p>
+        <div class="hero-cta">
+          <button class="btn-hero-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Explore the menu <i class="fas fa-arrow-right"></i></button>
+          <button class="btn-hero-secondary" onclick="document.getElementById('deals').scrollIntoView({behavior:'smooth'})">View specials</button>
+        </div>
       </div>
-    </div>
-    <div class="hero-image-wrapper"><img src="food images/akyeke.jpg" alt="Akyeke from CHOP" class="hero-food-img" /></div>
+    </article>
+    <article class="hero-slide" data-slide="1" aria-hidden="true">
+      <img class="hero-slide-image" src="food images/Ga Kenkey.jpeg" alt="Ga kenkey and fried fish from CHOP" loading="lazy" />
+      <div class="hero-slide-shade"></div>
+      <div class="hero-slide-content">
+        <p class="hero-eyebrow">GHANAIAN CLASSICS</p>
+        <p class="hero-kicker">The classics always hit different.</p>
+        <h2 class="hero-title">Real flavour.<br /><span class="brand">Real Ghana.</span></h2>
+        <p class="hero-desc">From kenkey and fish to the meals you grew up loving, find your next favourite on the CHOP menu.</p>
+        <div class="hero-cta">
+          <button class="btn-hero-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Find your favourite <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </article>
+    <article class="hero-slide" data-slide="2" aria-hidden="true">
+      <img class="hero-slide-image" src="food images/riceandbeansstew.jpeg" alt="Rice and beans stew from CHOP" loading="lazy" />
+      <div class="hero-slide-shade"></div>
+      <div class="hero-slide-content">
+        <p class="hero-eyebrow">GOOD FOOD. GOOD MOOD.</p>
+        <p class="hero-kicker">Make today a CHOP day.</p>
+        <h2 class="hero-title">Big cravings.<br /><span class="brand">Sorted.</span></h2>
+        <p class="hero-desc">Browse the menu, add your picks to the cart and send your order to us on WhatsApp.</p>
+        <div class="hero-cta">
+          <button class="btn-hero-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Order from CHOP <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </article>
   </div>
+  <div class="hero-slider-controls" aria-label="Hero slides">
+    <div class="hero-slide-count"><span id="heroCurrent">01</span><i></i><span>03</span></div>
+    <div class="hero-dots">
+      <button class="hero-dot active" type="button" aria-label="Show slide 1" aria-pressed="true" onclick="goHeroSlide(0)"></button>
+      <button class="hero-dot" type="button" aria-label="Show slide 2" aria-pressed="false" onclick="goHeroSlide(1)"></button>
+      <button class="hero-dot" type="button" aria-label="Show slide 3" aria-pressed="false" onclick="goHeroSlide(2)"></button>
+    </div>
+    <button class="hero-pause" id="heroPause" type="button" aria-label="Pause slideshow" onclick="toggleHeroAutoplay()"><i class="fas fa-pause"></i></button>
+  </div>
+  <div class="hero-progress"><span id="heroProgress"></span></div>
 </section>
 
 <!-- PROMO STRIP -->
@@ -172,8 +211,8 @@
         <img src="food images/riceandbeansstew.jpeg" alt="Chop Food" class="about-img-main" />
         <img src="food images/Ga Kenkey.jpeg" alt="Ga Kenkey" class="about-img-secondary" />
         <div class="about-floater">
-          🏆 Best in Elmina
-          <small>Since 2020</small>
+          🇬🇭 Ghanaian flavour
+          <small>Made with care</small>
         </div>
       </div>
       <div class="about-content slide-up">
@@ -182,29 +221,22 @@
         </div>
         <span class="section-tag">✨ Why Chop?</span>
         <h2 class="section-title" style="margin-top:0.8rem">We Don't Just Cook.<br><span>We Vibe.</span></h2>
-        <p style="color:rgba(255,255,255,0.5);font-size:0.9rem;line-height:1.9;margin-top:1rem">
-          Born in Elmina, Chop is more than a fast food brand — it's a movement. We blend bold West African flavours with modern fast-food energy to give you an experience that hits different. Fresh ingredients, real spice, and zero compromise.
+        <p style="color:rgba(255,255,255,0.68);font-size:0.92rem;line-height:1.8;margin-top:1rem">
+          Born in Elmina, CHOP brings Ghanaian favourites and everyday cravings together with a lively, welcoming spirit. Good food, local flavour and an easy way to order.
         </p>
         <div class="about-features">
           <div class="about-feature">
-            <div class="feature-icon"><i class="fas fa-fire-alt"></i></div>
-            <div class="feature-text">
-              <h4>Freshly Prepared Daily</h4>
-              <p>Every meal is prepped fresh — no reheated leftovers, ever. That's the Chop promise.</p>
-            </div>
-          </div>
-          <div class="about-feature">
             <div class="feature-icon"><i class="fas fa-motorcycle"></i></div>
             <div class="feature-text">
-              <h4>Local Delivery — Elmina to Cape Coast</h4>
-              <p>We deliver across the Elmina–Cape Coast corridor. Fast, reliable, and always on time.</p>
+              <h4>Pickup & Local Delivery</h4>
+              <p>Choose pickup in Elmina or delivery across Elmina and Cape Coast.</p>
             </div>
           </div>
           <div class="about-feature">
             <div class="feature-icon"><i class="fas fa-pepper-hot"></i></div>
             <div class="feature-text">
-              <h4>Authentic Ghanaian Flavours</h4>
-              <p>Our secret spice blends bring the real taste of Ghana — bold, aromatic, and unforgettable.</p>
+              <h4>Ghanaian Favourites</h4>
+              <p>Explore traditional meals, rice dishes, gari specials, snacks and drinks.</p>
             </div>
           </div>
         </div>
@@ -219,7 +251,7 @@
     <div class="section-header slide-up">
       <span class="section-tag" style="background:rgba(255,0,0,0.1);border-color:rgba(255,0,0,0.2);color:var(--red)">📞 Get In Touch</span>
       <h2 class="section-title dark">Contact <span style="color:var(--red)">Chop</span></h2>
-      <p class="section-subtitle dark">Reach us on WhatsApp, call us, or send a message below.</p>
+      <p class="section-subtitle dark">Questions about an order? We are easy to reach.</p>
     </div>
     <div class="contact-cards slide-up">
       <div class="contact-card" onclick="window.open('https://wa.me/233554611569','_blank')">
@@ -234,104 +266,72 @@
         <p>Reach us directly on any of our lines for support</p>
         <p style="color:var(--red);font-weight:700;font-size:0.82rem;margin-top:0.5rem">053 832 5214</p>
       </div>
-      <div class="contact-card" onclick="document.getElementById('feedbackName').focus()">
+      <div class="contact-card" role="button" tabindex="0" onclick="openChopChat('I want to request a dish that is not on the menu.')">
         <div class="contact-card-icon amber"><i class="fas fa-envelope"></i></div>
-        <h4>Send Feedback</h4>
-        <p>Rate your experience or send us a message below</p>
+        <h4>Ask CHOP</h4>
+        <p>Need help finding a meal or requesting something?</p>
         <p style="color:var(--amber);font-weight:700;font-size:0.82rem;margin-top:0.5rem">📍 Elmina, Ghana</p>
       </div>
     </div>
-    <div class="feedback-form-wrap slide-up">
-      <h3><i class="fas fa-comment-dots"></i> Send Us a Message</h3>
-      <form id="feedbackForm" onsubmit="submitFeedback(event)">
-        <div class="feedback-grid">
-          <div class="form-group">
-            <label>Your Name</label>
-            <input type="text" id="feedbackName" placeholder="Kwame Mensah" required />
-          </div>
-          <div class="form-group">
-            <label>Phone / WhatsApp</label>
-            <input type="tel" id="feedbackPhone" placeholder="055 123 4567" required />
-          </div>
-          <div class="form-group feedback-full">
-            <label>Message</label>
-            <textarea id="feedbackMsg" placeholder="Tell us what you think, or let us know how we can serve you better..." required></textarea>
-          </div>
-        </div>
-        <button type="submit" class="btn-feedback-submit">
-          <i class="fas fa-paper-plane"></i> Send Message
-        </button>
-      </form>
+    <div class="contact-quick-note slide-up">
+      <span>Need something that's not on the menu?</span>
+      <p>Tell CHOP what you're craving. We'll help you check with the team.</p>
+      <button type="button" class="contact-request-btn" onclick="openChopChat('I want to request a dish that is not on the menu.')">Request a dish <i class="fas fa-arrow-right"></i></button>
     </div>
+    <p class="contact-service-note">Delivery in Elmina & Cape Coast · GH₵5 under GH₵100 · Free from GH₵100 · Pickup is free</p>
   </div>
 </section>
 
 <!-- FOOTER -->
-<footer id="footer">
-  <div class="footer-container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <a class="footer-logo" href="#hero" aria-label="CHOP home">
-          <span class="footer-logo-icon"><img src="choplifelogo1.png" alt="CHOP logo" /></span>
-          <span class="footer-logo-name">Chop<span>.</span></span>
-        </a>
-        <p class="footer-desc">Ghana's boldest fast food brand. We serve crispy, flavourful meals with a Ghanaian soul and a modern vibe. Born in Elmina, made to bring people together over good food.</p>
-        <div class="footer-socials" aria-label="Contact CHOP">
-          <a href="https://wa.me/233554611569" class="social-btn" target="_blank" rel="noopener noreferrer" aria-label="Chat with CHOP on WhatsApp"><i class="fab fa-whatsapp"></i></a>
-        </div>
-        <div class="footer-delivery">
-          <h5><i class="fas fa-motorcycle"></i> Delivery & pickup</h5>
-          <p>Delivery is available within Elmina and Cape Coast. Delivery is GH₵5 on orders below GH₵100 and free on orders of GH₵100 or more. Pickup has no delivery fee.</p>
-        </div>
-      </div>
-      <div class="footer-col">
-        <h4>Explore CHOP</h4>
-        <ul class="footer-links">
-          <li><a href="#hero">Home</a></li>
-          <li><a href="#deals">Today's deals</a></li>
-          <li><a href="#menu">Full menu</a></li>
-          <li><a href="#about">Our story</a></li>
-          <li><a href="#contact">Contact us</a></li>
-          <li><a href="#menu" onclick="openCart(); return false;">Your cart</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>On the menu</h4>
-        <ul class="footer-links">
-          <li><a href="#menu">Rice dishes</a></li>
-          <li><a href="#menu">Traditional meals</a></li>
-          <li><a href="#menu">Gari specials</a></li>
-          <li><a href="#menu">Akyeke</a></li>
-          <li><a href="#menu">Snacks</a></li>
-          <li><a href="#menu">Drinks & combos</a></li>
-        </ul>
-      </div>
-      <div class="footer-col footer-contact-col">
-        <h4>Come say hello</h4>
-        <div class="footer-contact-item">
-          <div class="footer-contact-icon"><i class="fas fa-map-marker-alt"></i></div>
-          <div class="footer-contact-text"><strong>Find us</strong>Elmina, Ghana<br />Delivery: Elmina & Cape Coast</div>
-        </div>
-        <div class="footer-contact-item">
-          <div class="footer-contact-icon"><i class="fab fa-whatsapp"></i></div>
-          <div class="footer-contact-text"><strong>WhatsApp</strong><a href="https://wa.me/233554611569" target="_blank" rel="noopener noreferrer">055 461 1569</a></div>
-        </div>
-        <div class="footer-contact-item">
-          <div class="footer-contact-icon"><i class="fas fa-phone"></i></div>
-          <div class="footer-contact-text"><strong>Call us</strong><a href="tel:+233538325214">053 832 5214</a></div>
-        </div>
-        <div class="footer-contact-item">
-          <div class="footer-contact-icon"><i class="fas fa-clock"></i></div>
-          <div class="footer-contact-text"><strong>Opening hours</strong>Mon–Sat: 8AM–11PM<br />Sunday: 10AM–9PM</div>
-        </div>
-      </div>
+<footer id="footer" class="footer-compact">
+  <div class="footer-compact-main">
+    <a class="footer-logo" href="#hero" aria-label="CHOP home">
+      <span class="footer-logo-icon"><img src="choplifelogo1.png" alt="CHOP logo" /></span>
+      <span class="footer-logo-name">Chop<span>.</span></span>
+    </a>
+    <p>Ghanaian flavour. Elmina energy.</p>
+    <div class="footer-compact-links">
+      <a href="#menu">Menu</a><a href="#deals">Specials</a><a href="#about">About</a><a href="#contact">Contact</a>
     </div>
-    <div class="footer-bottom">
-      <p>© 2026 <a href="#hero">CHOP Ghana</a>. All rights reserved. <span>Made with love in Elmina.</span></p>
-      <a class="footer-back-top" href="#hero"><i class="fas fa-arrow-up"></i> Back to top</a>
+    <div class="footer-compact-contact">
+      <span><i class="fas fa-clock"></i> Mon–Sat 8AM–11PM · Sun 10AM–9PM</span>
+      <a href="https://wa.me/233554611569" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> 055 461 1569</a>
+      <a href="tel:+233538325214"><i class="fas fa-phone"></i> 053 832 5214</a>
+      <span><i class="fas fa-map-marker-alt"></i> Elmina, Ghana</span>
     </div>
   </div>
+  <div class="footer-bottom">
+    <p>© 2026 <a href="#hero">CHOP Ghana</a>. Made with love in Elmina.</p>
+    <a class="footer-back-top" href="#hero"><i class="fas fa-arrow-up"></i> Back to top</a>
+  </div>
 </footer>
+
+<!-- CHOP HELPER -->
+<div class="chop-chat" id="chopChat">
+  <button class="chat-launcher" id="chatLauncher" type="button" aria-label="Chat with CHOP" aria-expanded="false" onclick="toggleChopChat()">
+    <i class="fas fa-comment-dots"></i><span>Ask CHOP</span><b class="chat-live-dot"></b>
+  </button>
+  <section class="chat-panel" id="chatPanel" aria-label="CHOP assistant" aria-hidden="true">
+    <header class="chat-head">
+      <div class="chat-avatar"><img src="chop.png" alt="" /></div>
+      <div><strong>CHOP Assistant</strong><small>Here to help with your order</small></div>
+      <button type="button" class="chat-close" aria-label="Close chat" onclick="toggleChopChat(false)"><i class="fas fa-times"></i></button>
+    </header>
+    <div class="chat-messages" id="chatMessages" aria-live="polite">
+      <div class="chat-message bot">Hey! Welcome to CHOP. What can I help you find today?</div>
+    </div>
+    <div class="chat-quick-replies">
+      <button type="button" onclick="sendChopChat('Show me the menu')">Menu</button>
+      <button type="button" onclick="sendChopChat('How much is delivery?')">Delivery</button>
+      <button type="button" onclick="sendChopChat('What are your opening hours?')">Opening hours</button>
+    </div>
+    <form class="chat-compose" onsubmit="submitChopChat(event)">
+      <input id="chatInput" type="text" maxlength="240" placeholder="Ask us anything..." autocomplete="off" aria-label="Message CHOP" />
+      <button type="submit" aria-label="Send message"><i class="fas fa-paper-plane"></i></button>
+    </form>
+    <p class="chat-footnote">Need a person? <a href="https://wa.me/233554611569" target="_blank" rel="noopener noreferrer">Chat with our team</a></p>
+  </section>
+</div>
 
 <!-- STICKY CART BAR -->
 <div id="cart-bar">
