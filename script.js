@@ -210,6 +210,8 @@ const promoMessages = [
 let cart = [];
 let currentCategory = 'All';
 let currentCartTab = 'order';
+let currentOrderMode = 'delivery';
+let menuSearchQuery = '';
 
 // ============================================================
 //  BUILD PROMO STRIP
@@ -282,9 +284,12 @@ function filterCategory(cat) {
 // ============================================================
 function buildMenuGrid() {
   const grid = document.getElementById('menuGrid');
-  const filtered = currentCategory === 'All'
-    ? menuItems
-    : menuItems.filter(i => i.category === currentCategory);
+  const filtered = menuItems.filter(item => {
+    const categoryMatch = currentCategory === 'All' || item.category === currentCategory;
+    const query = menuSearchQuery.trim().toLowerCase();
+    const searchMatch = !query || [item.name, item.desc, item.category].some(value => value.toLowerCase().includes(query));
+    return categoryMatch && searchMatch;
+  });
 
   grid.innerHTML = filtered.map(item => {
     const cartItem = cart.find(c => c.id === item.id);
@@ -372,6 +377,35 @@ function removeFromCart(id) {
 function getCartTotal() { return cart.reduce((s, i) => s + i.price * i.qty, 0); }
 function getCartCount() { return cart.reduce((s, i) => s + i.qty, 0); }
 
+// Delivery currently follows the existing CHOP website rule: GH₵5 below GH₵100,
+// free at GH₵100 and above. Pickup has no delivery charge.
+function getDeliveryFee() {
+  if (currentOrderMode === 'pickup') return 0;
+  return getCartTotal() >= 100 ? 0 : 5;
+}
+
+function setOrderMode(mode) {
+  if (!['pickup', 'delivery'].includes(mode)) return;
+  currentOrderMode = mode;
+  const pickup = document.getElementById('modePickup');
+  const delivery = document.getElementById('modeDelivery');
+  if (pickup && delivery) {
+    pickup.classList.toggle('active', mode === 'pickup');
+    delivery.classList.toggle('active', mode === 'delivery');
+    pickup.setAttribute('aria-pressed', String(mode === 'pickup'));
+    delivery.setAttribute('aria-pressed', String(mode === 'delivery'));
+  }
+  const note = document.getElementById('menuToolsNote');
+  if (note) note.textContent = mode === 'pickup' ? 'Pickup selected · no delivery fee' : 'Delivery selected · fee confirmed with CHOP';
+  updateCart();
+  if (document.getElementById('cart-sidebar').classList.contains('open')) renderCartBody();
+}
+
+function setMenuSearch(value) {
+  menuSearchQuery = value || '';
+  buildMenuGrid();
+}
+
 function updateCart() {
   const count = getCartCount();
   const total = getCartTotal();
@@ -428,7 +462,7 @@ function renderCartBody() {
         </div>`;
       return;
     }
-    const delivery = getCartTotal() >= 100 ? 0 : 5;
+    const delivery = getDeliveryFee();
     const total = getCartTotal() + delivery;
     body.innerHTML = `
       ${cart.map(item => `
@@ -448,7 +482,7 @@ function renderCartBody() {
       `).join('')}
       <div class="cart-summary-box">
         <div class="cart-summary-row"><span>Subtotal</span><span>GH₵${getCartTotal().toFixed(2)}</span></div>
-        <div class="cart-summary-row"><span>Delivery</span><span>${getCartTotal() >= 100 ? '<span style="color:#25D366;font-weight:700">FREE</span>' : 'GH₵' + delivery.toFixed(2)}</span></div>
+        <div class="cart-summary-row"><span>Delivery</span><span>${delivery === 0 ? (currentOrderMode === 'pickup' ? 'PICKUP' : '<span style="color:#25D366;font-weight:700">FREE</span>') : 'GH₵' + delivery.toFixed(2)}</span></div>
         <div class="cart-summary-row total"><span>Total</span><span>GH₵${total.toFixed(2)}</span></div>
         ${getCartTotal() < 100 ? `<p style="font-size:0.72rem;color:var(--amber);margin-top:6px;text-align:center">Add GH₵${(100-getCartTotal()).toFixed(2)} more for free delivery!</p>` : ''}
       </div>
@@ -508,7 +542,7 @@ function renderCartBody() {
     const city = localStorage.getItem('custCity') || 'Elmina';
     const notes = localStorage.getItem('custNotes') || '';
     const email = localStorage.getItem('custEmail') || '';
-    const delivery = getCartTotal() >= 100 ? 0 : 5;
+    const delivery = getDeliveryFee();
     const total = getCartTotal() + delivery;
     btn.innerHTML = '<i class="fas fa-comment-sms"></i> Place Order by SMS';
     body.innerHTML = `
@@ -561,7 +595,7 @@ function handleCartAction() {
     const email = document.getElementById('custEmail').value.trim();
     const payMethodEl = document.querySelector('input[name="payMethod"]:checked');
     const payMethod = payMethodEl ? payMethodEl.value : '';
-    if (!name || !phone || !address) { showToast('Please fill in all required fields!'); return; }
+    if (!name || !phone || (currentOrderMode === 'delivery' && !address)) { showToast(currentOrderMode === 'delivery' ? 'Please enter your name, phone and delivery address.' : 'Please enter your name and phone number.'); return; }
     localStorage.setItem('custName', name);
     localStorage.setItem('custPhone', phone);
     localStorage.setItem('custEmail', email);
@@ -569,6 +603,7 @@ function handleCartAction() {
     localStorage.setItem('custCity', city);
     localStorage.setItem('custNotes', notes);
     localStorage.setItem('custPayMethod', 'To be confirmed');
+    localStorage.setItem('custOrderMode', currentOrderMode);
     submitOrder();
   } else if (currentCartTab === 'confirm') {
     submitOrder();
@@ -592,7 +627,7 @@ async function submitOrder() {
   const name = localStorage.getItem('custName') || '';
   const phone = localStorage.getItem('custPhone') || '';
   const email = localStorage.getItem('custEmail') || phone + '@chopgh.com';
-  const delivery = getCartTotal() >= 100 ? 0 : 5;
+  const delivery = getDeliveryFee();
   const total = getCartTotal() + delivery;
   const orderId = 'CHOP-' + Date.now().toString().slice(-6);
   const address = localStorage.getItem('custAddress') || '';
@@ -613,7 +648,7 @@ async function submitOrder() {
 }
 
 function sendSMSNotification(orderId, total, name, phone, email, address, city, notes, itemsList) {
-  const smsBody = `CHOP ORDER #${orderId}\nCustomer: ${name}\nPhone: ${phone}\nEmail: ${email || 'Not provided'}\nAddress: ${address}, ${city}\nItems:\n${itemsList}\nDelivery: ${getCartTotal() >= 100 ? 'FREE' : 'GH₵5.00'}\nTotal: GH₵${total.toFixed(2)}\nNotes: ${notes || 'None'}\nPayment: To be confirmed`;
+  const smsBody = `CHOP ORDER #${orderId}\nCustomer: ${name}\nPhone: ${phone}\nEmail: ${email || 'Not provided'}\nOrder type: ${currentOrderMode.toUpperCase()}\nAddress: ${currentOrderMode === 'pickup' ? 'Customer pickup at CHOP' : address + ', ' + city}\nItems:\n${itemsList}\nDelivery: ${delivery === 0 ? (currentOrderMode === 'pickup' ? 'PICKUP' : 'FREE') : 'GH₵' + delivery.toFixed(2)}\nTotal: GH₵${total.toFixed(2)}\nNotes: ${notes || 'None'}\nPayment: To be confirmed`;
   window.open(`sms:${SHOP_NUMBER_MTN}?body=${encodeURIComponent(smsBody)}`, '_blank');
 }
 
@@ -621,7 +656,7 @@ function sendSMSNotification(orderId, total, name, phone, email, address, city, 
 //  RECEIPT MODAL
 // ============================================================
 function showReceipt(orderId, total, name, phone, email, address, city, notes, payMethod) {
-  const delivery = getCartTotal() >= 100 ? 0 : 5;
+  const delivery = getDeliveryFee();
   document.getElementById('receiptOrderId').textContent = '#' + orderId;
   document.getElementById('receiptItems').innerHTML = cart.map(i => `
     <div class="receipt-item">
@@ -694,7 +729,7 @@ function closeReceipt() {
   updateCart();
   buildMenuGrid();
   // Clear stored customer data for fresh next order
-  ['custName','custPhone','custEmail','custAddress','custCity','custNotes','custPayMethod'].forEach(k => localStorage.removeItem(k));
+  ['custName','custPhone','custEmail','custAddress','custCity','custNotes','custPayMethod','custOrderMode'].forEach(k => localStorage.removeItem(k));
 }
 
 // ============================================================
@@ -766,6 +801,7 @@ document.addEventListener('DOMContentLoaded', () => {
   buildDeals();
   buildCategoryTabs();
   buildMenuGrid();
+  setOrderMode(currentOrderMode);
   initScrollAnimations();
 
   // Hide preloader after page loads
