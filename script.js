@@ -210,7 +210,10 @@ const promoMessages = [
 let cart = [];
 let currentCategory = 'All';
 let currentCartTab = 'order';
-let currentOrderMode = 'delivery';
+let currentOrderMode = (() => {
+  const requestedMode = new URLSearchParams(window.location.search).get('mode');
+  return ['pickup', 'delivery'].includes(requestedMode) ? requestedMode : 'delivery';
+})();
 let menuSearchQuery = '';
 
 // ============================================================
