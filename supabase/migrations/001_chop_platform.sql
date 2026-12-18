@@ -456,3 +456,54 @@ end $$;
 
 -- After creating your first admin in Authentication > Users, run:
 -- update public.profiles set role = 'admin' where id = 'PASTE_AUTH_USER_UUID_HERE';
+
+
+-- Seed the current CHOP storefront once so switching to database-backed content
+-- does not replace the existing menu with an empty dashboard.
+insert into public.menu_categories(name,slug,sort_order,is_active) values
+ ('Rice Dishes','rice-dishes',1,true),('Traditional','traditional',2,true),
+ ('Gari Specials','gari-specials',3,true),('Akyeke','akyeke',4,true),
+ ('Snacks','snacks',5,true),('Drinks','drinks',6,true)
+on conflict (slug) do nothing;
+
+do $$
+begin
+  if not exists (select 1 from public.menu_items) then
+    insert into public.menu_items(item_key,category_id,category_name,name,description,price,image_url,is_available,is_featured,sort_order,state)
+    values
+    ('1',(select id from public.menu_categories where slug='rice-dishes'),'Rice Dishes','Rice & Beans Stew','Classic Ghanaian rice and beans served with rich tomato stew. A hearty, satisfying everyday favourite.',30,'food images/riceandbeansstew.jpeg',false,false,1,'approved'),
+    ('2',(select id from public.menu_categories where slug='rice-dishes'),'Rice Dishes','Rice & Beans Stew with Fish','Rice and beans stew elevated with seasoned fried fish on the side — full Ghanaian vibes.',38,'food images/riceandbeansstew.jpeg',false,false,2,'approved'),
+    ('3',(select id from public.menu_categories where slug='rice-dishes'),'Rice Dishes','Rice & Palava Stew with Egg','Steamed white rice served with rich palava (kontomire) sauce and a boiled egg — pure comfort food.',40,'food images/riceandpalava sauce.jpeg',false,false,3,'approved'),
+    ('4',(select id from public.menu_categories where slug='rice-dishes'),'Rice Dishes','Rice & Vegetable Stew','Light, nutritious rice paired with a fresh garden vegetable stew — clean, balanced, and delicious.',35,'food images/riceandstewandchicken.jpeg',false,false,4,'approved'),
+    ('5',(select id from public.menu_categories where slug='traditional'),'Traditional','Ga Kenkey & Fried Fish','Authentic Ga kenkey served with crispy seasoned fried fish and fiery pepper sauce. A true Ghanaian classic.',30,'food images/Ga Kenkey.jpeg',false,false,5,'approved'),
+    ('6',(select id from public.menu_categories where slug='traditional'),'Traditional','Waakye','Iconic Ghanaian waakye (rice & beans) loaded with stew, spaghetti, egg, gari, and plantain. The full experience.',35,'food images/waakye.jpeg',false,false,6,'approved'),
+    ('7',(select id from public.menu_categories where slug='traditional'),'Traditional','Spaghetti','Ghanaian-style spaghetti cooked with rich tomato and pepper sauce. Served as a standalone or side.',25,'food images/spaghetti.jpeg',false,false,7,'approved'),
+    ('8',(select id from public.menu_categories where slug='gari-specials'),'Gari Specials','Gari & Beans with Fried Plantain & Pear','Creamy gari and beans served with sweet fried plantain and ripe avocado pear. A power combo.',40,'food images/gariandbeans.jpeg',false,false,8,'approved'),
+    ('9',(select id from public.menu_categories where slug='gari-specials'),'Gari Specials','Gari & Beans with Fried Plantain','Classic gari soakings paired with seasoned beans and golden fried plantain. Simple and satisfying.',45,'food images/gariandbeanswithplantain.jpeg',false,false,9,'approved'),
+    ('13',(select id from public.menu_categories where slug='akyeke'),'Akyeke','Akyeke (Attiéké)','Traditional Ivorian cassava couscous served with grilled fish, spicy pepper sauce, and fresh vegetables.',45,'https://i.ibb.co/L2T8BNB/akyeke.jpg',false,false,10,'approved'),
+    ('10',(select id from public.menu_categories where slug='snacks'),'Snacks','Spring Rolls','Crispy golden spring rolls stuffed with spiced vegetables. Perfect as a starter or street-style snack.',10,'food images/springrolls.jpeg',true,false,11,'approved'),
+    ('16',(select id from public.menu_categories where slug='snacks'),'Snacks','Chips','Crispy golden potato chips, perfectly salted and served hot.',5,'food images/chips.jpg',true,false,12,'approved'),
+    ('17',(select id from public.menu_categories where slug='snacks'),'Snacks','Pastries','Freshly baked assorted pastries — meat pie, sausage rolls, and more.',20,'food images/patries.jpg',true,true,13,'approved'),
+    ('18',(select id from public.menu_categories where slug='snacks'),'Snacks','Plantain Chips','Crunchy fried plantain chips, sweet and savory — a Ghanaian favorite.',5,'food images/plantian chips.jpg',true,false,14,'approved'),
+    ('11',(select id from public.menu_categories where slug='drinks'),'Drinks','Hibiscus Juice (Sobolo)','Refreshing chilled hibiscus flower drink blended with ginger and citrus — bold, tangy, and authentic.',7,'food images/hibiscus.jpeg',false,false,15,'approved'),
+    ('12',(select id from public.menu_categories where slug='drinks'),'Drinks','Vico Strawberry','Sweet and creamy Vico strawberry flavoured drink — a beloved Ghanaian treat for all ages.',4,'food images/VicoStrawberry.jpeg',false,false,16,'approved'),
+    ('15',(select id from public.menu_categories where slug='drinks'),'Drinks','Chilled Soft Drinks','Coke, Fanta, Sprite, or Malta — always ice-cold and served right.',10,'https://images.unsplash.com/photo-1527960471264-932f39eb5846?w=400&q=80&fit=crop',false,false,17,'approved');
+  end if;
+
+  if not exists (select 1 from public.deals) then
+    insert into public.deals(name,tagline,description,price,original_price,image_url,sort_order,is_active,state)
+    values
+    ('Waakye Family Box','made for sharing','Waakye with all toppings for 4 — stew, spaghetti, egg, plantain, and drinks.',100,120,'food images/waakye.jpeg',1,true,'approved'),
+    ('Kenkey Combo Deal','a Ghanaian classic','Ga Kenkey + fried fish + Sobolo drink — the ultimate classic Ghanaian meal deal.',70,100,'food images/Ga Kenkey.jpeg',2,true,'approved'),
+    ('Gari Power Plate','comfort in every bite','Gari & beans with plantain, pear, and a chilled Vico Strawberry drink.',50,80,'food images/gariandbeans.jpeg',3,true,'approved'),
+    ('Spring Rolls Party Pack','made to pass around','10 crispy spring rolls with dipping sauce — perfect for sharing or snacking.',10,12,'food images/springrolls.jpeg',4,true,'approved');
+  end if;
+
+  if not exists (select 1 from public.hero_slides) then
+    insert into public.hero_slides(eyebrow,title,description,image_url,cta_label,cta_url,sort_order,is_active,state)
+    values
+    ('ELMINA, GHANA','CHOP. Taste the Vibe','Your Ghanaian favourites, ready when the cravings call. Choose pickup or delivery in Elmina and Cape Coast.','food images/waakye.jpeg','Explore the menu','#menu',1,true,'approved'),
+    ('GHANAIAN CLASSICS','Real flavour. Real Ghana.','From kenkey and fish to the meals you grew up loving, find your next favourite on the CHOP menu.','food images/Ga Kenkey.jpeg','Find your favourite','#menu',2,true,'approved'),
+    ('GOOD FOOD. GOOD MOOD.','Big cravings. Sorted.','Browse the menu, add your picks to the cart and send your order to us on WhatsApp.','food images/riceandbeansstew.jpeg','Order from CHOP','#menu',3,true,'approved');
+  end if;
+end $$;
