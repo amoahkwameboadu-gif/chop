@@ -132,6 +132,7 @@
     if(type==='checkbox') return '<label class="check-row wide"><input type="checkbox" name="'+name+'" '+(value?'checked':'')+'> '+escapeHtml(label)+'</label>';
     if(type==='file') return '<label class="wide">'+escapeHtml(label)+'<input type="file" name="'+name+'" accept="image/png,image/jpeg,image/webp"></label>';
     if(type==='select') {
+      if(name==='state'&&currentRole!=='admin'&&['approved','published'].includes(value)) return '<label>Approval state<input value="'+escapeHtml(value)+' · administrator controlled" disabled></label>';
       const allowed=(name==='state'&&currentRole!=='admin')?options.filter(v=>!['approved','published'].includes(v)):options;
       const selected=value&&allowed.includes(value)?value:allowed[0];
       return '<label>'+escapeHtml(label)+'<select name="'+name+'">'+allowed.map(v=>'<option '+(v===selected?'selected':'')+' value="'+v+'">'+v+'</option>').join('')+'</select></label>';
@@ -147,13 +148,14 @@
     $('dialogTitle').textContent=(id?'Edit ':'Add ')+cfg.title;
     $('editFields').innerHTML=cfg.fields.map(f=>fieldMarkup(f,record[f[0]])).join('');
     $('editForm').dataset.key=key; $('editForm').dataset.id=id||'';
+    $('editForm').dataset.lockedState=currentRole!=='admin'&&['approved','published'].includes(record.state)?'true':'false';
     $('editDialog').showModal();
   }
   $('editForm').addEventListener('submit',async e=>{
     if(e.submitter?.value!=='save')return;
     e.preventDefault(); const key=e.currentTarget.dataset.key, id=e.currentTarget.dataset.id, cfg=tables[key], form=new FormData(e.currentTarget), payload={};
     try{
-      for(const f of cfg.fields){const [name,,type]=f;if(type==='file')continue;let v=form.get(name);
+      for(const f of cfg.fields){const [name,,type]=f;if(type==='file')continue;if(name==='state'&&e.currentTarget.dataset.lockedState==='true')continue;let v=form.get(name);
         if(type==='checkbox')payload[name]=form.has(name);
         else if(type==='number')payload[name]=v===''?null:Number(v);
         else if(type==='textarea'&&name==='content'){payload[name]=v?JSON.parse(v):{};}
