@@ -456,10 +456,12 @@ function animateCartCount() {
 //  CART SIDEBAR
 // ============================================================
 function setChopChatOrderState(inOrderFlow) {
+  const active = Boolean(inOrderFlow);
   const chat = document.getElementById('chopChat');
+  document.body.classList.toggle('chop-order-open', active);
   if (!chat) return;
-  chat.classList.toggle('order-flow', Boolean(inOrderFlow));
-  if (inOrderFlow) toggleChopChat(false);
+  chat.classList.toggle('order-flow', active);
+  if (active) toggleChopChat(false);
 }
 
 function openCart() {
@@ -493,17 +495,29 @@ function renderCartBody() {
   if (currentCartTab === 'order') {
     btn.innerHTML = '<i class="fas fa-arrow-right"></i> Continue to Details';
     if (cart.length === 0) {
+      btn.disabled = true;
+      btn.style.display = 'none';
       body.innerHTML = `
         <div class="cart-empty">
           <i class="fas fa-shopping-bag"></i>
           <p>Your cart is empty</p>
-          <small>Browse the menu and add your favourites!</small>
+          <small>Choose something delicious from the CHOP menu to get started.</small>
+          <button type="button" class="cart-browse-btn" onclick="closeCart();document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Browse the menu <i class="fas fa-arrow-right"></i></button>
         </div>`;
       return;
     }
+    btn.disabled = false;
+    btn.style.display = '';
     const delivery = getDeliveryFee();
     const total = getCartTotal() + delivery;
+    btn.disabled = false;
+    btn.style.display = '';
     body.innerHTML = `
+      <div class="order-stepper" aria-label="Order progress">
+        <div class="order-step active"><span>1</span><div><strong>Your order</strong><small>Check your items</small></div></div>
+        <div class="order-step-line"></div>
+        <div class="order-step"><span>2</span><div><strong>Your details</strong><small>Delivery or pickup</small></div></div>
+      </div>
       ${cart.map(item => `
         <div class="cart-item">
           <img class="cart-item-img" src="${item.img}" alt="${item.name}" />
@@ -528,8 +542,16 @@ function renderCartBody() {
     `;
   } else if (currentCartTab === 'checkout') {
     btn.innerHTML = '<i class="fas fa-whatsapp"></i> Send Order on WhatsApp';
+    btn.disabled = false;
+    btn.style.display = '';
     body.innerHTML = `
+      <div class="order-stepper" aria-label="Order progress">
+        <div class="order-step complete"><span><i class="fas fa-check"></i></span><div><strong>Your order</strong><small>Items selected</small></div></div>
+        <div class="order-step-line active"></div>
+        <div class="order-step active"><span>2</span><div><strong>Your details</strong><small>Almost there</small></div></div>
+      </div>
       <div class="checkout-form">
+        <p class="checkout-intro">Just a few details and your order will be ready to send to CHOP on WhatsApp.</p>
         <div class="form-section-title"><i class="fas fa-user"></i>Your Information</div>
         <div class="form-group">
           <label>Full Name *</label>
@@ -574,9 +596,6 @@ function renderCartBody() {
           <label>Special Instructions</label>
           <textarea id="custNotes" placeholder="e.g. Extra pepper sauce, no onions, ring bell on arrival...">${localStorage.getItem('custNotes')||''}</textarea>
         </div>
-        <button type="button" class="mobile-send-order" onclick="handleCartAction()">
-          <i class="fas fa-whatsapp"></i> Send Order on WhatsApp
-        </button>
       </div>
     `;
   } else if (currentCartTab === 'confirm') {
@@ -927,6 +946,7 @@ function initHeroSlider() {
 let chatRequestMode = false;
 
 function toggleChopChat(forceOpen) {
+  if (document.body.classList.contains('chop-order-open') && forceOpen !== false) return;
   const wrap = document.getElementById('chopChat');
   const launcher = document.getElementById('chatLauncher');
   const panel = document.getElementById('chatPanel');
