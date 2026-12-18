@@ -410,7 +410,7 @@ function getCartCount() { return cart.reduce((s, i) => s + i.qty, 0); }
 // free at GH₵100 and above. Pickup has no delivery charge.
 function getDeliveryFee() {
   if (currentOrderMode === 'pickup') return 0;
-  return getCartTotal() >= 100 ? 0 : 5;
+  return getCartTotal() >= chopFreeDeliveryThreshold ? 0 : chopDeliveryFee;
 }
 
 function setOrderMode(mode) {
@@ -537,7 +537,7 @@ function renderCartBody() {
         <div class="cart-summary-row"><span>Subtotal</span><span>GH₵${getCartTotal().toFixed(2)}</span></div>
         <div class="cart-summary-row"><span>${currentOrderMode === 'pickup' ? 'Order type' : 'Delivery'}</span><span>${currentOrderMode === 'pickup' ? 'PICKUP' : delivery === 0 ? '<span style="color:#25D366;font-weight:700">FREE</span>' : 'GH₵' + delivery.toFixed(2)}</span></div>
         <div class="cart-summary-row total"><span>Total</span><span>GH₵${total.toFixed(2)}</span></div>
-        ${currentOrderMode === 'delivery' && getCartTotal() < 100 ? `<p style="font-size:0.72rem;color:var(--amber);margin-top:6px;text-align:center">Add GH₵${(100-getCartTotal()).toFixed(2)} more for free delivery!</p>` : ''}
+        ${currentOrderMode === 'delivery' && getCartTotal() < chopFreeDeliveryThreshold ? `<p style="font-size:0.72rem;color:var(--amber);margin-top:6px;text-align:center">Add GH₵${(chopFreeDeliveryThreshold-getCartTotal()).toFixed(2)} more for free delivery!</p>` : ''}
       </div>
     `;
   } else if (currentCartTab === 'checkout') {
@@ -677,7 +677,9 @@ function handleCartAction() {
 //  CONFIG — Set your keys here
 // ============================================================
 // CLOUDFLARE WORKER: paste the deployed Worker URL here after deployment.
-const SHOP_WHATSAPP = '233554611569';
+let SHOP_WHATSAPP = '233554611569';
+let chopDeliveryFee = 5;
+let chopFreeDeliveryThreshold = 100;
 
 // BUSINESS NUMBERS (for confirmations)
 
@@ -691,30 +693,65 @@ async function submitOrder() {
   const email = localStorage.getItem('custEmail') || '';
   const delivery = getDeliveryFee();
   const total = getCartTotal() + delivery;
-  const orderId = 'CHOP-' + Date.now().toString().slice(-6);
+  let orderId = 'CHOP-' + Date.now().toString().slice(-6);
   const address = localStorage.getItem('custAddress') || '';
   const city = localStorage.getItem('custCity') || 'Elmina';
   const notes = localStorage.getItem('custNotes') || '';
-  const itemsList = cart.map(i => `${i.name} x${i.qty} - GH₵${(i.price * i.qty).toFixed(2)}`).join('\n');
-  showGlobalLoading('Opening WhatsApp...');
+  const itemsList = cart.map(i => i.name + ' x' + i.qty + ' - GH₵' + (i.price * i.qty).toFixed(2)).join('\\n');
+  const whatsappTab = window.open('about:blank', '_blank');
+  showGlobalLoading('Saving your order...');
+  let databaseSaved = false;
   try {
-    sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList);
+    if (window.chopSupabase) {
+      const { data, error } = await window.chopSupabase.rpc('create_public_order', {
+        p_order: {
+          customer_name: name,
+          customer_phone: phone,
+          customer_email: email || null,
+          order_mode: currentOrderMode,
+          delivery_address: address || null,
+          delivery_area: city || null,
+          customer_notes: notes || null,
+          items: cart.map(item => ({
+            name: item.name,
+            unit_price: Number(item.price),
+            quantity: Number(item.qty)
+          }))
+        }
+      });
+      if (error) throw error;
+      if (data && data.order_number) orderId = data.order_number;
+      databaseSaved = true;
+    }
+    sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList, whatsappTab);
     localStorage.setItem('lastOrderId', orderId);
     localStorage.setItem('lastOrderTotal', total);
     hideGlobalLoading();
+    if (!databaseSaved) showToast('WhatsApp order ready. Online order dashboard is not connected yet.');
     showReceipt(orderId, total, name, phone, email, address, city, notes, 'To be confirmed');
   } catch (error) {
-    hideGlobalLoading();
-    showToast(error.message || 'Unable to send your order. Please try again.');
+    console.error('CHOP order database/WhatsApp handoff:', error);
+    try {
+      sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList);
+      localStorage.setItem('lastOrderId', orderId);
+      localStorage.setItem('lastOrderTotal', total);
+      hideGlobalLoading();
+      showToast('Order prepared for WhatsApp. Dashboard saving needs setup.');
+      showReceipt(orderId, total, name, phone, email, address, city, notes, 'To be confirmed');
+    } catch (handoffError) {
+      hideGlobalLoading();
+      showToast(handoffError.message || 'Unable to send your order. Please try again.');
+    }
   }
 }
 
-function sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList) {
+function sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList, targetWindow = null) {
   const delivery = getDeliveryFee();
   const smsBody = `CHOP ORDER #${orderId}\nCustomer: ${name}\nPhone: ${phone}\nEmail: ${email || 'Not provided'}\nOrder type: ${currentOrderMode.toUpperCase()}\nAddress: ${currentOrderMode === 'pickup' ? 'Customer pickup at CHOP' : address + ', ' + city}\nItems:\n${itemsList}\nDelivery: ${delivery === 0 ? (currentOrderMode === 'pickup' ? 'PICKUP' : 'FREE') : 'GH₵' + delivery.toFixed(2)}\nTotal: GH₵${total.toFixed(2)}\nNotes: ${notes || 'None'}\nPayment: To be confirmed`;
   const whatsappUrl = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(smsBody)}`;
-  const opened = window.open(whatsappUrl, '_blank');
-  if (!opened) window.location.href = whatsappUrl;
+  const opened = targetWindow || window.open(whatsappUrl, '_blank');
+  if (opened) opened.location.href = whatsappUrl;
+  else window.location.href = whatsappUrl;
 }
 
 // ============================================================
@@ -1107,10 +1144,146 @@ function initCardAnimations() {
   cards.forEach(card => chopCardObserver.observe(card));
 }
 
+
+function escapeManagedHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function safeManagedUrl(value) {
+  const url = String(value || '#menu').trim();
+  return /^(https?:\/\/|\/|#)/i.test(url) ? url : '#menu';
+}
+function safeManagedImage(value) {
+  const url=String(value||'').trim();
+  return /^(https?:\/\/|\/)/i.test(url)||/^[\w./% -]+\.(?:jpe?g|png|webp)$/i.test(url)?url:'';
+}
+
+function formatChopPhone(value) {
+  const digits=String(value||'').replace(/\D/g,'');
+  if(digits.startsWith('233'))return '0'+digits.slice(3,5)+' '+digits.slice(5,8)+' '+digits.slice(8);
+  return digits;
+}
+function applyBusinessSettings(settings) {
+  if(!settings)return;
+  let wa=String(settings.whatsapp_number||SHOP_WHATSAPP).replace(/\D/g,'');
+  let phone=String(settings.phone_number||'0538325214').replace(/\D/g,'');
+  if(wa.startsWith('0'))wa='233'+wa.slice(1);
+  if(phone.startsWith('0'))phone='233'+phone.slice(1);
+  const waText=formatChopPhone(wa),phoneText=formatChopPhone(phone);
+  document.querySelectorAll('[data-chop-whatsapp-text]').forEach(el=>el.textContent=waText);
+  document.querySelectorAll('[data-chop-phone-text]').forEach(el=>el.textContent=phoneText);
+  document.querySelectorAll('[data-chop-whatsapp]').forEach(el=>el.href='https://wa.me/'+wa);
+  document.querySelectorAll('[data-chop-phone]').forEach(el=>el.href='tel:+'+(phone.startsWith('233')?phone:'233'+phone.replace(/^0/,'')));
+  document.querySelectorAll('[data-chop-whatsapp-card]').forEach(el=>el.setAttribute('onclick',"window.open('https://wa.me/"+wa+"','_blank')"));
+  document.querySelectorAll('[data-chop-phone-card]').forEach(el=>el.setAttribute('onclick',"window.open('tel:+"+(phone.startsWith('233')?phone:'233'+phone.replace(/^0/,''))+"','_self')"));
+  const locationText='📍 '+(settings.location||'Elmina, Ghana');
+  document.querySelectorAll('[data-chop-location-text]').forEach(el=>el.textContent=locationText);
+  document.querySelectorAll('[data-chop-location]').forEach(el=>{const icon=el.querySelector('i');el.textContent='';if(icon)el.appendChild(icon);el.append(' '+(settings.location||'Elmina, Ghana'));});
+  const hours=settings.opening_hours||{};
+  const hoursLabel='Mon–Sat '+(hours.monday_saturday||'08:00-23:00')+' · Sun '+(hours.sunday||'10:00-21:00');
+  document.querySelectorAll('[data-chop-hours-text]').forEach(el=>{const icon=el.querySelector('i');el.textContent='';if(icon)el.appendChild(icon);el.append(' '+hoursLabel);});
+  const areas=Array.isArray(settings.delivery_areas)?settings.delivery_areas.join(' & '):'Elmina & Cape Coast';
+  const deliveryLabel='Delivery in '+areas+' · GH₵'+Number(settings.delivery_fee??5)+' under GH₵'+Number(settings.free_delivery_threshold??100)+' · Free from GH₵'+Number(settings.free_delivery_threshold??100)+' · Pickup is free';
+  document.querySelectorAll('[data-chop-delivery-note]').forEach(el=>el.textContent=deliveryLabel);
+}
+
+async function loadPublicSiteContent() {
+  const db = window.chopSupabase;
+  if (!db) return;
+  const jobs = await Promise.allSettled([
+    db.from('site_settings').select('*').eq('id',1).maybeSingle(),
+    db.from('menu_items').select('*,menu_categories(name)').in('state',['approved','published']).order('sort_order'),
+    db.from('deals').select('*').in('state',['approved','published']).order('sort_order'),
+    db.from('hero_slides').select('*').in('state',['approved','published']).order('sort_order'),
+    db.from('posts').select('*').eq('state','published').order('published_at',{ascending:false}).limit(6),
+    db.from('site_sections').select('*').in('state',['approved','published']).order('sort_order')
+  ]);
+  const result = i => jobs[i].status === 'fulfilled' && !jobs[i].value.error ? jobs[i].value.data : null;
+  const settings = result(0);
+  if (settings) {
+    applyBusinessSettings(settings);
+    SHOP_WHATSAPP = String(settings.whatsapp_number || SHOP_WHATSAPP).replace(/\D/g,'');
+    if(SHOP_WHATSAPP.startsWith('0'))SHOP_WHATSAPP='233'+SHOP_WHATSAPP.slice(1);
+    chopDeliveryFee = Number(settings.delivery_fee ?? chopDeliveryFee);
+    chopFreeDeliveryThreshold = Number(settings.free_delivery_threshold ?? chopFreeDeliveryThreshold);
+    if (Array.isArray(settings.delivery_areas)) {
+      const note = document.getElementById('menuToolsNote');
+      if (note) note.textContent = currentOrderMode === 'pickup' ? 'Pickup selected · no delivery fee' : 'Delivery available in ' + settings.delivery_areas.join(' & ');
+    }
+    if (settings.announcement) { promoMessages.unshift(settings.announcement); promoMessages.splice(4); }
+  }
+  const menuRows = result(1);
+  if (menuRows?.length) {
+    menuItems.splice(0,menuItems.length,...menuRows.map((row,index) => ({
+      id:10000+index,dbId:row.id,category:row.category_name||row.menu_categories?.name||'Menu',available:row.is_available,
+      name:row.name,desc:row.description||'',price:Number(row.price),oldPrice:null,hot:Boolean(row.is_featured),
+      img:safeManagedImage(row.image_url)||IMG.riceBeanStew
+    })));
+  }
+  const dealRows = result(2);
+  if (dealRows?.length) {
+    deals.splice(0,deals.length,...dealRows.filter(row=>row.is_active && (!row.starts_at || new Date(row.starts_at)<=new Date()) && (!row.ends_at || new Date(row.ends_at)>=new Date())).map(row => ({
+      dbId:row.id,name:row.name,desc:row.description||row.tagline||'',price:Number(row.price),
+      original:Number(row.original_price||row.price),
+      badge:row.original_price&&row.original_price>row.price?Math.round((1-row.price/row.original_price)*100)+'% OFF':'CHOP SPECIAL',
+      img:safeManagedImage(row.image_url)||IMG.springRolls
+    })));
+  }
+  const heroRows = result(3);
+  if (heroRows?.length) {
+    const activeHeroRows=heroRows.filter(row=>row.is_active);
+    if(activeHeroRows.length) renderManagedHero(activeHeroRows);
+    else document.getElementById('hero').hidden=true;
+  }
+  renderManagedPosts(result(4)||[]);
+  applyManagedSections(result(5)||[]);
+}
+function renderManagedHero(rows) {
+  const host=document.getElementById('heroSlides'),dots=document.querySelector('.hero-dots');
+  const count=document.querySelector('.hero-slide-count span:last-child');
+  if(!host||!dots)return;
+  host.innerHTML=rows.map((row,index)=>{
+    const image=escapeManagedHTML(safeManagedImage(row.image_url)||IMG.riceBeanStew);
+    const title=escapeManagedHTML(row.title),eyebrow=escapeManagedHTML(row.eyebrow||'ELMINA, GHANA');
+    const description=escapeManagedHTML(row.description),cta=escapeManagedHTML(row.cta_label||'Explore the menu');
+    const href=escapeManagedHTML(safeManagedUrl(row.cta_url));
+    return '<article class="hero-slide '+(index===0?'is-active':'')+'" data-slide="'+index+'" aria-hidden="'+(index?'true':'false')+'">'+
+      '<img class="hero-slide-image" src="'+image+'" alt="'+title+'" '+(index?'loading="lazy"':'fetchpriority="high"')+'><div class="hero-slide-shade"></div>'+
+      '<div class="hero-slide-content"><p class="hero-eyebrow">'+eyebrow+'</p><h1 class="hero-title">'+title+'</h1><p class="hero-desc">'+description+'</p>'+
+      '<div class="hero-cta"><a class="btn-hero-primary" href="'+href+'">'+cta+' <i class="fas fa-arrow-right"></i></a></div></div></article>';
+  }).join('');
+  dots.innerHTML=rows.map((row,index)=>'<button class="hero-dot '+(index===0?'active':'')+'" type="button" aria-label="Show slide '+(index+1)+'" aria-pressed="'+(index===0?'true':'false')+'" onclick="goHeroSlide('+index+')"></button>').join('');
+  if(count)count.textContent=String(rows.length).padStart(2,'0');
+  heroSlideIndex=0;
+}
+function renderManagedPosts(rows) {
+  const section=document.getElementById('chop-posts'),grid=document.getElementById('chopPostsGrid');
+  if(!section||!grid||!rows.length)return;
+  section.hidden=false;
+  grid.innerHTML=rows.map(row=>'<article class="managed-post-card">'+(safeManagedImage(row.image_url)?'<img src="'+escapeManagedHTML(safeManagedImage(row.image_url))+'" alt="">':'')+
+    '<div><p class="section-tag">FROM CHOP</p><h3>'+escapeManagedHTML(row.title)+'</h3><p>'+escapeManagedHTML(row.excerpt)+'</p></div></article>').join('');
+}
+function applyManagedSections(rows) {
+  const host=document.getElementById('managedSections');
+  rows.forEach(row=>{
+    const existing=document.getElementById(row.section_key);
+    if(existing){existing.hidden=!row.is_enabled;return;}
+    if(!row.is_enabled||!host)return;
+    let content={};try{content=typeof row.content==='string'?JSON.parse(row.content||'{}'):(row.content||{});}catch(_){content={};}
+    const section=document.createElement('section');section.className='managed-custom-section';section.id='managed-'+row.section_key;
+    const title=document.createElement('h2');title.textContent=row.title;section.appendChild(title);
+    if(content.body){const p=document.createElement('p');p.textContent=content.body;section.appendChild(p);}
+    const imageUrl=safeManagedImage(content.image_url);
+    if(imageUrl){const img=document.createElement('img');img.src=imageUrl;img.alt=row.title;section.appendChild(img);}
+    if(content.cta_label){const a=document.createElement('a');a.href=safeManagedUrl(content.cta_url);a.textContent=content.cta_label;section.appendChild(a);}
+    host.appendChild(section);
+  });
+}
+
 // ============================================================
 //  INIT
 // ============================================================
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  try { await loadPublicSiteContent(); } catch (error) { console.warn('CHOP content sync unavailable:', error); }
   buildPromoStrip();
   buildDeals();
   buildCategoryTabs();

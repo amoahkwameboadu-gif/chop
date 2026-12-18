@@ -1939,3 +1939,28 @@ body.chop-order-open .cart-overlay { z-index: 2200; }
   .order-step strong { font-size:.68rem; }
   .order-step small { font-size:.58rem; }
 }
+
+
+/* Keep the CHOP helper on the opposite side from primary order actions. */
+.chop-chat{left:22px;right:auto;bottom:24px}
+.chat-panel{left:0;right:auto;transform-origin:bottom left}
+.chop-chat.open .chat-panel{transform:translateY(0) scale(1)}
+@media(max-width:760px){
+  .chop-chat{left:14px;right:auto;bottom:calc(92px + env(safe-area-inset-bottom))}
+  .chat-panel{left:0;right:auto;width:min(365px,calc(100vw - 28px))}
+}
+
+
+/* Public content controlled from the CHOP dashboard */
+#chop-posts{padding:clamp(36px,6vw,76px) clamp(18px,5vw,72px);background:#f8f5f0}
+.managed-post-grid{max-width:1320px;margin:26px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.managed-post-card{overflow:hidden;background:#fff;border:1px solid rgba(39,4,4,.08);border-radius:18px;box-shadow:0 10px 28px rgba(39,4,4,.05)}
+.managed-post-card img{display:block;width:100%;height:190px;object-fit:cover}
+.managed-post-card>div{padding:20px}
+.managed-post-card h3{margin:8px 0;font:800 1.15rem 'Manrope',sans-serif;color:var(--dark)}
+.managed-post-card p:last-child{color:rgba(39,4,4,.65);font-size:.85rem;line-height:1.7}
+.managed-custom-section{padding:clamp(35px,6vw,70px) clamp(18px,5vw,72px);text-align:center;background:#fff}
+.managed-custom-section h2{font:800 clamp(1.6rem,3vw,2.4rem) 'Manrope',sans-serif;color:var(--dark)}
+.managed-custom-section p{max-width:760px;margin:14px auto;color:rgba(39,4,4,.7);line-height:1.8}
+.managed-custom-section img{display:block;width:min(760px,100%);max-height:420px;object-fit:cover;margin:20px auto;border-radius:18px}
+.managed-custom-section a{display:inline-flex;margin-top:10px;padding:12px 20px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font-weight:800}

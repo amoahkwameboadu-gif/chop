@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#270404">
+  <title>CHOP Control Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main id="loginScreen" class="login-shell">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">CHOP<span>.</span></div>
+      <p class="eyebrow">TASTE THE VIBE · CONTROL ROOM</p>
+      <h1>Welcome back.</h1>
+      <p class="muted">Sign in with your authorised CHOP staff account.</p>
+      <label>Email address<input id="loginEmail" type="email" autocomplete="username" required></label>
+      <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+      <button class="primary-btn" type="submit">Sign in <span>→</span></button>
+      <p id="loginError" class="error-text" role="alert"></p>
+      <a class="back-link" href="/">← Back to CHOP website</a>
+    </form>
+  </main>
+
+  <div id="dashboard" class="dashboard-shell" hidden>
+    <aside class="sidebar">
+      <a class="side-brand" href="/">CHOP<span>.</span><small>CONTROL ROOM</small></a>
+      <nav id="sideNav" class="side-nav" aria-label="Dashboard sections">
+        <button class="nav-item active" data-view="overview">▦ <span>Overview</span></button>
+        <button class="nav-item" data-view="orders">▤ <span>Orders</span><b id="newOrderBadge"></b></button>
+        <button class="nav-item" data-view="menu">◫ <span>Food menu</span></button>
+        <button class="nav-item" data-view="deals">✳ <span>CHOP specials</span></button>
+        <button class="nav-item" data-view="hero">▧ <span>Hero banners</span></button>
+        <button class="nav-item" data-view="posts">▤ <span>Posts</span></button>
+        <button class="nav-item" data-view="sections">⊞ <span>Site sections</span></button>
+        <button class="nav-item" data-view="approvals">✓ <span>Approvals</span><b id="approvalBadge"></b></button>
+        <button class="nav-item" data-view="activity">◷ <span>Activity log</span></button>
+        <button class="nav-item" data-view="settings">⚙ <span>Business settings</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="status-dot"></span><span>Supabase connected</span>
+        <button id="signOutBtn" class="signout-btn">Sign out ↗</button>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <div><p class="eyebrow">CHOP · OPERATIONS</p><h1 id="pageTitle">Overview</h1></div>
+        <div class="user-chip"><span class="user-avatar">C</span><span><strong id="userEmail">Staff</strong><small id="userRole">Authorised staff</small></span></div>
+      </header>
+      <div id="notice" class="notice" hidden></div>
+      <section id="view-overview" class="view active">
+        <div class="welcome-row"><div><h2>Your business at a glance.</h2><p class="muted">Live order activity and your website content, in one place.</p></div><button class="secondary-btn" data-action="refresh">↻ Refresh data</button></div>
+        <div class="stat-grid">
+          <article class="stat-card"><span>New orders</span><strong id="statNew">—</strong><small>Awaiting attention</small></article>
+          <article class="stat-card"><span>Orders today</span><strong id="statToday">—</strong><small>All order statuses</small></article>
+          <article class="stat-card"><span>Menu items</span><strong id="statMenu">—</strong><small>Available food listings</small></article>
+          <article class="stat-card"><span>Pending approvals</span><strong id="statApprovals">—</strong><small>Content to review</small></article>
+        </div>
+        <div class="panel"><div class="panel-heading"><div><h3>Latest orders</h3><p>New customer orders appear here.</p></div><button class="text-btn" data-go="orders">View all →</button></div><div id="overviewOrders" class="table-wrap"></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" data-go="menu"><span>＋</span><strong>Add food item</strong><small>Update your menu</small></button>
+          <button class="quick-card" data-go="hero"><span>▧</span><strong>Edit hero banner</strong><small>Change your first impression</small></button>
+          <button class="quick-card" data-go="deals"><span>✳</span><strong>Manage specials</strong><small>Keep offers fresh</small></button>
+          <button class="quick-card" data-go="posts"><span>✎</span><strong>Create a post</strong><small>Publish a CHOP update</small></button>
+        </div>
+      </section>
+      <section id="view-orders" class="view">
+        <div class="toolbar"><div><h2>Customer orders</h2><p class="muted">Review orders, update progress and contact customers.</p></div><div class="toolbar-actions"><select id="orderFilter"><option value="">All statuses</option><option value="new">New</option><option value="accepted">Accepted</option><option value="preparing">Preparing</option><option value="ready">Ready</option><option value="out_for_delivery">Out for delivery</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><button class="secondary-btn" data-action="refresh">↻ Refresh</button></div></div>
+        <div id="ordersTable" class="panel table-wrap"></div>
+      </section>
+      <section id="view-menu" class="view"><div class="toolbar"><div><h2>Food menu</h2><p class="muted">Add, edit, price, feature or temporarily hide dishes.</p></div><button class="primary-btn" data-add="menu">＋ Add food item</button></div><div id="menuTable" class="panel table-wrap"></div></section>
+      <section id="view-deals" class="view"><div class="toolbar"><div><h2>CHOP specials</h2><p class="muted">Manage deal names, prices, photos and availability.</p></div><button class="primary-btn" data-add="deals">＋ Add special</button></div><div id="dealsTable" class="panel table-wrap"></div></section>
+      <section id="view-hero" class="view"><div class="toolbar"><div><h2>Hero banners</h2><p class="muted">Control the homepage slides, copy, images and calls to action.</p></div><button class="primary-btn" data-add="hero">＋ Add banner</button></div><div id="heroTable" class="panel table-wrap"></div></section>
+      <section id="view-posts" class="view"><div class="toolbar"><div><h2>Posts & updates</h2><p class="muted">Draft, review and publish news from CHOP.</p></div><button class="primary-btn" data-add="posts">＋ Create post</button></div><div id="postsTable" class="panel table-wrap"></div></section>
+      <section id="view-sections" class="view"><div class="toolbar"><div><h2>Website sections</h2><p class="muted">Enable, disable and configure supported page sections.</p></div><button class="primary-btn" data-add="sections">＋ Add section</button></div><div id="sectionsTable" class="panel table-wrap"></div></section>
+      <section id="view-approvals" class="view"><div class="toolbar"><div><h2>Content approvals</h2><p class="muted">Review pending changes before they appear on the public site.</p></div><button class="secondary-btn" data-action="refresh">↻ Refresh</button></div><div id="approvalsTable" class="panel table-wrap"></div></section>
+      <section id="view-activity" class="view"><div class="toolbar"><div><h2>Activity log</h2><p class="muted">A record of important updates made in the control room.</p></div><button class="secondary-btn" data-action="refresh">↻ Refresh</button></div><div id="activityTable" class="panel table-wrap"></div></section>
+      <section id="view-settings" class="view"><div class="toolbar"><div><h2>Business settings</h2><p class="muted">Update public contact, delivery and opening-hour information.</p></div><button id="saveSettings" class="primary-btn">Save settings</button></div><form id="settingsForm" class="panel settings-grid">
+        <label>Business name<input name="business_name" required></label><label>Tagline<input name="tagline"></label><label>WhatsApp number<input name="whatsapp_number"></label><label>Call number<input name="phone_number"></label><label>Location<input name="location"></label><label>Delivery areas<input name="delivery_areas" placeholder="Elmina, Cape Coast"></label><label>Delivery fee (GH₵)<input name="delivery_fee" type="number" min="0" step=".01"></label><label>Free delivery from (GH₵)<input name="free_delivery_threshold" type="number" min="0" step=".01"></label><label class="wide">Announcement bar<input name="announcement"></label><label>Mon–Sat hours<input name="hours_week" placeholder="08:00-23:00"></label><label>Sunday hours<input name="hours_sunday" placeholder="10:00-21:00"></label>
+      </form></section>
+    </section>
+  </div>
+
+  <dialog id="editDialog" class="edit-dialog"><form id="editForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">CHOP CONTENT STUDIO</p><h2 id="dialogTitle">Edit content</h2></div><button class="icon-btn" value="cancel" aria-label="Close">×</button></div><div id="editFields" class="edit-fields"></div><div class="dialog-actions"><button class="secondary-btn" value="cancel">Cancel</button><button id="saveRecord" class="primary-btn" value="save">Save changes</button></div></form></dialog>
+  <dialog id="orderDialog" class="edit-dialog"><form id="orderReplyForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">ORDER DETAILS</p><h2 id="orderDialogTitle">Order</h2></div><button class="icon-btn" value="cancel">×</button></div><div id="orderDialogBody"></div><label class="reply-label">Internal note<textarea id="orderInternalNote" rows="3" placeholder="Add a note for CHOP staff..."></textarea></label><label class="reply-label">Message to customer<textarea id="whatsappReplyText" rows="3" placeholder="Write a WhatsApp reply to this customer..."></textarea></label><div class="dialog-actions"><button class="secondary-btn" value="cancel">Close</button><button id="saveOrderNote" class="secondary-btn" value="note">Save note</button><button id="openWhatsAppReply" class="primary-btn" type="button">Reply on WhatsApp ↗</button></div></form></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
