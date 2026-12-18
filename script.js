@@ -1164,8 +1164,10 @@ function formatChopPhone(value) {
 }
 function applyBusinessSettings(settings) {
   if(!settings)return;
-  const wa=String(settings.whatsapp_number||SHOP_WHATSAPP).replace(/\D/g,'');
-  const phone=String(settings.phone_number||'0538325214').replace(/\D/g,'');
+  let wa=String(settings.whatsapp_number||SHOP_WHATSAPP).replace(/\D/g,'');
+  let phone=String(settings.phone_number||'0538325214').replace(/\D/g,'');
+  if(wa.startsWith('0'))wa='233'+wa.slice(1);
+  if(phone.startsWith('0'))phone='233'+phone.slice(1);
   const waText=formatChopPhone(wa),phoneText=formatChopPhone(phone);
   document.querySelectorAll('[data-chop-whatsapp-text]').forEach(el=>el.textContent=waText);
   document.querySelectorAll('[data-chop-phone-text]').forEach(el=>el.textContent=phoneText);
@@ -1200,6 +1202,7 @@ async function loadPublicSiteContent() {
   if (settings) {
     applyBusinessSettings(settings);
     SHOP_WHATSAPP = String(settings.whatsapp_number || SHOP_WHATSAPP).replace(/\D/g,'');
+    if(SHOP_WHATSAPP.startsWith('0'))SHOP_WHATSAPP='233'+SHOP_WHATSAPP.slice(1);
     chopDeliveryFee = Number(settings.delivery_fee ?? chopDeliveryFee);
     chopFreeDeliveryThreshold = Number(settings.free_delivery_threshold ?? chopFreeDeliveryThreshold);
     if (Array.isArray(settings.delivery_areas)) {
