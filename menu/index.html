@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>CHOP Menu</title>
+</head>
+<body>
+  <p>Opening the CHOP menu…</p>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode');
+    const destination = mode === 'pickup' || mode === 'delivery'
+      ? '/?mode=' + encodeURIComponent(mode) + '#menu'
+      : '/#menu';
+    window.location.replace(destination);
+  </script>
+</body>
+</html>
