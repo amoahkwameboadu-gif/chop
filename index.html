@@ -166,6 +166,27 @@
       <h2 class="section-title dark">Explore Our <span style="color:var(--red)">Menu</span></h2>
       <p class="section-subtitle dark">Every bite made with love, spice, and Ghanaian pride.</p>
     </div>
+    <div class="order-mode-panel slide-up" aria-label="Choose order type">
+      <div class="order-mode-copy">
+        <strong>How would you like your order?</strong>
+        <span>Choose pickup or delivery before adding items.</span>
+      </div>
+      <div class="order-mode-options">
+        <button type="button" class="order-mode-btn" id="modePickup" aria-pressed="false" onclick="setOrderMode('pickup')">
+          <i class="fas fa-store"></i><span>Pickup</span>
+        </button>
+        <button type="button" class="order-mode-btn active" id="modeDelivery" aria-pressed="true" onclick="setOrderMode('delivery')">
+          <i class="fas fa-motorcycle"></i><span>Delivery</span>
+        </button>
+      </div>
+    </div>
+    <div class="menu-tools slide-up">
+      <label class="menu-search" for="menuSearch">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input id="menuSearch" type="search" placeholder="Search meals, snacks and drinks..." autocomplete="off" oninput="setMenuSearch(this.value)" />
+      </label>
+      <span class="menu-tools-note" id="menuToolsNote">Browse CHOP favourites</span>
+    </div>
     <div class="category-tabs slide-up" id="categoryTabs"></div>
     <div class="menu-grid" id="menuGrid"></div>
   </div>
