@@ -915,11 +915,7 @@ function toggleChopChat(forceOpen) {
 
 function openChopChat(prefill = '') {
   toggleChopChat(true);
-  if (prefill) {
-    const input = document.getElementById('chatInput');
-    if (input) input.value = prefill;
-    if (/request a dish|not on the menu/i.test(prefill)) chatRequestMode = true;
-  }
+  if (prefill) window.setTimeout(() => sendChopChat(prefill), 180);
 }
 
 function addChatMessage(message, who = 'bot', link = '') {
