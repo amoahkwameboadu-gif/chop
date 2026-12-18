@@ -691,21 +691,54 @@ async function submitOrder() {
   const email = localStorage.getItem('custEmail') || '';
   const delivery = getDeliveryFee();
   const total = getCartTotal() + delivery;
-  const orderId = 'CHOP-' + Date.now().toString().slice(-6);
+  let orderId = 'CHOP-' + Date.now().toString().slice(-6);
   const address = localStorage.getItem('custAddress') || '';
   const city = localStorage.getItem('custCity') || 'Elmina';
   const notes = localStorage.getItem('custNotes') || '';
-  const itemsList = cart.map(i => `${i.name} x${i.qty} - GH₵${(i.price * i.qty).toFixed(2)}`).join('\n');
-  showGlobalLoading('Opening WhatsApp...');
+  const itemsList = cart.map(i => i.name + ' x' + i.qty + ' - GH₵' + (i.price * i.qty).toFixed(2)).join('\\n');
+  showGlobalLoading('Saving your order...');
+  let databaseSaved = false;
   try {
+    if (window.chopSupabase) {
+      const { data, error } = await window.chopSupabase.rpc('create_public_order', {
+        p_order: {
+          customer_name: name,
+          customer_phone: phone,
+          customer_email: email || null,
+          order_mode: currentOrderMode,
+          delivery_address: address || null,
+          delivery_area: city || null,
+          customer_notes: notes || null,
+          items: cart.map(item => ({
+            name: item.name,
+            unit_price: Number(item.price),
+            quantity: Number(item.qty)
+          }))
+        }
+      });
+      if (error) throw error;
+      if (data && data.order_number) orderId = data.order_number;
+      databaseSaved = true;
+    }
     sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList);
     localStorage.setItem('lastOrderId', orderId);
     localStorage.setItem('lastOrderTotal', total);
     hideGlobalLoading();
+    if (!databaseSaved) showToast('WhatsApp order ready. Online order dashboard is not connected yet.');
     showReceipt(orderId, total, name, phone, email, address, city, notes, 'To be confirmed');
   } catch (error) {
-    hideGlobalLoading();
-    showToast(error.message || 'Unable to send your order. Please try again.');
+    console.error('CHOP order database/WhatsApp handoff:', error);
+    try {
+      sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList);
+      localStorage.setItem('lastOrderId', orderId);
+      localStorage.setItem('lastOrderTotal', total);
+      hideGlobalLoading();
+      showToast('Order prepared for WhatsApp. Dashboard saving needs setup.');
+      showReceipt(orderId, total, name, phone, email, address, city, notes, 'To be confirmed');
+    } catch (handoffError) {
+      hideGlobalLoading();
+      showToast(handoffError.message || 'Unable to send your order. Please try again.');
+    }
   }
 }
 
