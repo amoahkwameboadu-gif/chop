@@ -291,6 +291,11 @@ function buildMenuGrid() {
     return categoryMatch && searchMatch;
   });
 
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="menu-empty-state"><i class="fas fa-search"></i><h3>No matching items</h3><p>Try another search term or choose a different category.</p></div>';
+    return;
+  }
+
   grid.innerHTML = filtered.map(item => {
     const cartItem = cart.find(c => c.id === item.id);
     const qty = cartItem ? cartItem.qty : 0;
@@ -504,7 +509,8 @@ function renderCartBody() {
           <label>Email Address (for order confirmation)</label>
           <input type="email" id="custEmail" placeholder="yourname@gmail.com" value="${localStorage.getItem('custEmail')||''}" />
         </div>
-        <div class="form-section-title"><i class="fas fa-map-marker-alt"></i>Delivery Details</div>
+        <div class="form-section-title"><i class="fas fa-map-marker-alt"></i>${currentOrderMode === 'pickup' ? 'Pickup' : 'Delivery'} Details</div>
+        ${currentOrderMode === 'delivery' ? `
         <div class="form-group">
           <label>Delivery Address *</label>
           <input type="text" id="custAddress" placeholder="e.g. Benya, Elmina or Pedu, Cape Coast" value="${localStorage.getItem('custAddress')||''}" />
@@ -519,7 +525,11 @@ function renderCartBody() {
             <option value="Cape Coast - Pedu" ${localStorage.getItem('custCity')==='Cape Coast - Pedu'?'selected':''}>Cape Coast – Pedu</option>
             <option value="Cape Coast - Abura" ${localStorage.getItem('custCity')==='Cape Coast - Abura'?'selected':''}>Cape Coast – Abura</option>
           </select>
-        </div>
+        </div>` : `
+        <div style="padding:12px 14px;background:rgba(255,176,0,.08);border-radius:12px;margin-bottom:.8rem;font-size:.78rem;color:rgba(39,4,4,.7)">
+          <i class="fas fa-store" style="color:var(--amber);margin-right:6px"></i>
+          Pickup selected. The CHOP team will confirm the collection time with you.
+        </div>`}
         <div class="form-section-title"><i class="fas fa-receipt"></i>Payment</div>
         <div style="background:rgba(255,176,0,0.08);border:1px solid rgba(255,176,0,0.25);border-radius:12px;padding:10px 14px;margin-bottom:0.8rem;font-size:0.75rem;color:rgba(39,4,4,0.65);line-height:1.6">
           <i class="fas fa-info-circle" style="color:var(--amber);margin-right:6px"></i>
@@ -539,7 +549,7 @@ function renderCartBody() {
     const name = localStorage.getItem('custName') || '';
     const phone = localStorage.getItem('custPhone') || '';
     const address = localStorage.getItem('custAddress') || '';
-    const city = localStorage.getItem('custCity') || 'Elmina';
+    const city = currentOrderMode === 'pickup' ? 'Pickup' : (localStorage.getItem('custCity') || 'Elmina');
     const notes = localStorage.getItem('custNotes') || '';
     const email = localStorage.getItem('custEmail') || '';
     const delivery = getDeliveryFee();
@@ -566,7 +576,7 @@ function renderCartBody() {
               <span>${i.name} x${i.qty}</span>
               <span style="color:var(--dark);font-weight:700">GH₵${(i.price * i.qty).toFixed(2)}</span>
             </div>`).join('')}
-          <div class="cart-summary-row"><span>Delivery</span><span>${delivery === 0 ? '<span style="color:#25D366;font-weight:700">FREE</span>' : 'GH₵' + delivery.toFixed(2)}</span></div>
+          <div class="cart-summary-row"><span>${currentOrderMode === 'pickup' ? 'Order type' : 'Delivery'}</span><span>${currentOrderMode === 'pickup' ? 'PICKUP' : delivery === 0 ? '<span style="color:#25D366;font-weight:700">FREE</span>' : 'GH₵' + delivery.toFixed(2)}</span></div>
           <div class="cart-summary-row total"><span>TOTAL</span><span>GH₵${total.toFixed(2)}</span></div>
         </div>
         <div style="background:rgba(39,4,4,0.04);border-radius:14px;padding:1rem">
@@ -574,7 +584,7 @@ function renderCartBody() {
           ${name ? `<div style="font-size:0.82rem;color:rgba(39,4,4,0.65);margin-bottom:4px"><i class="fas fa-user" style="color:var(--red);margin-right:6px;width:14px"></i>${name}</div>` : ''}
           ${phone ? `<div style="font-size:0.82rem;color:rgba(39,4,4,0.65);margin-bottom:4px"><i class="fas fa-phone" style="color:var(--red);margin-right:6px;width:14px"></i>${phone}</div>` : ''}
           ${email ? `<div style="font-size:0.82rem;color:rgba(39,4,4,0.65);margin-bottom:4px"><i class="fas fa-envelope" style="color:var(--red);margin-right:6px;width:14px"></i>${email}</div>` : ''}
-          ${address ? `<div style="font-size:0.82rem;color:rgba(39,4,4,0.65);margin-bottom:4px"><i class="fas fa-map-marker-alt" style="color:var(--red);margin-right:6px;width:14px"></i>${address}, ${city}</div>` : ''}
+          ${currentOrderMode === 'pickup' ? '<div style="font-size:0.82rem;color:rgba(39,4,4,0.65);margin-bottom:4px"><i class="fas fa-store" style="color:var(--red);margin-right:6px;width:14px"></i>Customer pickup</div>' : address ? `<div style="font-size:0.82rem;color:rgba(39,4,4,0.65);margin-bottom:4px"><i class="fas fa-map-marker-alt" style="color:var(--red);margin-right:6px;width:14px"></i>${address}, ${city}</div>` : ''}
           ${notes ? `<div style="font-size:0.82rem;color:rgba(39,4,4,0.65)"><i class="fas fa-sticky-note" style="color:var(--red);margin-right:6px;width:14px"></i>${notes}</div>` : ''}
         </div>
       </div>
@@ -589,8 +599,8 @@ function handleCartAction() {
   } else if (currentCartTab === 'checkout') {
     const name = document.getElementById('custName').value.trim();
     const phone = document.getElementById('custPhone').value.trim();
-    const address = document.getElementById('custAddress').value.trim();
-    const city = document.getElementById('custCity').value;
+    const address = currentOrderMode === 'pickup' ? '' : document.getElementById('custAddress').value.trim();
+    const city = currentOrderMode === 'pickup' ? 'Pickup' : document.getElementById('custCity').value;
     const notes = document.getElementById('custNotes').value.trim();
     const email = document.getElementById('custEmail').value.trim();
     const payMethodEl = document.querySelector('input[name="payMethod"]:checked');
