@@ -1152,7 +1152,7 @@ function safeManagedUrl(value) {
 }
 function safeManagedImage(value) {
   const url=String(value||'').trim();
-  return /^(https?:\/\/|\/)/i.test(url)||/^[\\w./% -]+\\.(?:jpe?g|png|webp)$/i.test(url)?url:'';
+  return /^(https?:\/\/|\/)/i.test(url)||/^[\w./% -]+\.(?:jpe?g|png|webp)$/i.test(url)?url:'';
 }
 
 function formatChopPhone(value) {
