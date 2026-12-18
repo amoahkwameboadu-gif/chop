@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const tables = {
     menu: { table:'menu_items', target:'menuTable', title:'Food menu', fields:[
-      ['name','Food name','text',true],['item_key','Legacy item key (optional)','text'],['description','Description','textarea'],['price','Price (GH₵)','number',true],['image_url','Photo URL','url'],['image_file','Upload photo','file'],['is_available','Available on website','checkbox'],['is_featured','Feature this item','checkbox'],['sort_order','Display order','number'],['state','Approval state','select',['approved','pending','draft','rejected']]
+      ['name','Food name','text',true],['category_name','Category','text',true],['item_key','Legacy item key (optional)','text'],['description','Description','textarea'],['price','Price (GH₵)','number',true],['image_url','Photo URL','url'],['image_file','Upload photo','file'],['is_available','Available on website','checkbox'],['is_featured','Feature this item','checkbox'],['sort_order','Display order','number'],['state','Approval state','select',['approved','pending','draft','rejected']]
     ], columns:['name','price','is_available','state'] },
     deals: { table:'deals', target:'dealsTable', title:'CHOP specials', fields:[
       ['name','Deal name','text',true],['tagline','Script / short accent','text'],['description','Description','textarea'],['price','Deal price (GH₵)','number',true],['original_price','Original price (GH₵)','number'],['image_url','Photo URL','url'],['image_file','Upload photo','file'],['starts_at','Starts at','datetime-local'],['ends_at','Ends at','datetime-local'],['is_active','Active','checkbox'],['sort_order','Display order','number'],['state','Approval state','select',['approved','pending','draft','rejected']]
@@ -163,10 +163,16 @@
         if(uploadError)throw uploadError;
         payload.image_url=db.storage.from('chop-media').getPublicUrl(path).data.publicUrl;
       }
-      if(key==='posts'&&!id&&payload.state==='published')payload.published_at=new Date().toISOString();
+      if(key==='posts'&&payload.state==='published')payload.published_at=new Date().toISOString();
       payload.updated_at=new Date().toISOString();
+      let savedId=id;
       if(id){const {error}=await db.from(cfg.table).update(payload).eq('id',id);if(error)throw error;}
-      else {payload.created_by=currentUser.id; if(key==='posts')payload.author_id=currentUser.id; if(key==='sections')payload.updated_by=currentUser.id; const {error}=await db.from(cfg.table).insert(payload);if(error)throw error;}
+      else {payload.created_by=currentUser.id; if(key==='posts')payload.author_id=currentUser.id; if(key==='sections')payload.updated_by=currentUser.id; const {data,error}=await db.from(cfg.table).insert(payload).select('id').single();if(error)throw error;savedId=data.id;}
+      if(payload.state==='pending'&&savedId){
+        const entityType={hero:'hero_slide',menu:'menu_item',deals:'deal',posts:'post',sections:'site_section'}[key];
+        const {data:existing}=await db.from('content_approvals').select('id').eq('entity_type',entityType).eq('entity_id',savedId).eq('state','pending').limit(1);
+        if(!existing?.length){const {error:approvalError}=await db.from('content_approvals').insert({entity_type:entityType,entity_id:savedId,requested_by:currentUser.id,state:'pending'});if(approvalError)throw approvalError;}
+      }
       $('editDialog').close();notify('Saved successfully.');await loadAll();
     }catch(err){notify(err.message||'Unable to save.');}
   });
