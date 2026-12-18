@@ -1152,8 +1152,36 @@ function safeManagedUrl(value) {
 }
 function safeManagedImage(value) {
   const url=String(value||'').trim();
-  return /^(https?:\/\/|\/)/i.test(url)?url:'';
+  return /^(https?:\/\/|\/)/i.test(url)||/^[\\w./% -]+\\.(?:jpe?g|png|webp)$/i.test(url)?url:'';
 }
+
+function formatChopPhone(value) {
+  const digits=String(value||'').replace(/\D/g,'');
+  if(digits.startsWith('233'))return '0'+digits.slice(3,5)+' '+digits.slice(5,8)+' '+digits.slice(8);
+  return digits;
+}
+function applyBusinessSettings(settings) {
+  if(!settings)return;
+  const wa=String(settings.whatsapp_number||SHOP_WHATSAPP).replace(/\D/g,'');
+  const phone=String(settings.phone_number||'0538325214').replace(/\D/g,'');
+  const waText=formatChopPhone(wa),phoneText=formatChopPhone(phone);
+  document.querySelectorAll('[data-chop-whatsapp-text]').forEach(el=>el.textContent=waText);
+  document.querySelectorAll('[data-chop-phone-text]').forEach(el=>el.textContent=phoneText);
+  document.querySelectorAll('[data-chop-whatsapp]').forEach(el=>el.href='https://wa.me/'+wa);
+  document.querySelectorAll('[data-chop-phone]').forEach(el=>el.href='tel:+'+(phone.startsWith('233')?phone:'233'+phone.replace(/^0/,'')));
+  document.querySelectorAll('[data-chop-whatsapp-card]').forEach(el=>el.setAttribute('onclick',"window.open('https://wa.me/"+wa+"','_blank')"));
+  document.querySelectorAll('[data-chop-phone-card]').forEach(el=>el.setAttribute('onclick',"window.open('tel:+"+(phone.startsWith('233')?phone:'233'+phone.replace(/^0/,''))+"','_self')"));
+  const locationText='📍 '+(settings.location||'Elmina, Ghana');
+  document.querySelectorAll('[data-chop-location-text]').forEach(el=>el.textContent=locationText);
+  document.querySelectorAll('[data-chop-location]').forEach(el=>{const icon=el.querySelector('i');el.textContent='';if(icon)el.appendChild(icon);el.append(' '+(settings.location||'Elmina, Ghana'));});
+  const hours=settings.opening_hours||{};
+  const hoursLabel='Mon–Sat '+(hours.monday_saturday||'08:00-23:00')+' · Sun '+(hours.sunday||'10:00-21:00');
+  document.querySelectorAll('[data-chop-hours-text]').forEach(el=>{const icon=el.querySelector('i');el.textContent='';if(icon)el.appendChild(icon);el.append(' '+hoursLabel);});
+  const areas=Array.isArray(settings.delivery_areas)?settings.delivery_areas.join(' & '):'Elmina & Cape Coast';
+  const deliveryLabel='Delivery in '+areas+' · GH₵'+Number(settings.delivery_fee??5)+' under GH₵'+Number(settings.free_delivery_threshold??100)+' · Free from GH₵'+Number(settings.free_delivery_threshold??100)+' · Pickup is free';
+  document.querySelectorAll('[data-chop-delivery-note]').forEach(el=>el.textContent=deliveryLabel);
+}
+
 async function loadPublicSiteContent() {
   const db = window.chopSupabase;
   if (!db) return;
@@ -1168,6 +1196,7 @@ async function loadPublicSiteContent() {
   const result = i => jobs[i].status === 'fulfilled' && !jobs[i].value.error ? jobs[i].value.data : null;
   const settings = result(0);
   if (settings) {
+    applyBusinessSettings(settings);
     SHOP_WHATSAPP = String(settings.whatsapp_number || SHOP_WHATSAPP).replace(/\D/g,'');
     chopDeliveryFee = Number(settings.delivery_fee ?? chopDeliveryFee);
     chopFreeDeliveryThreshold = Number(settings.free_delivery_threshold ?? chopFreeDeliveryThreshold);
