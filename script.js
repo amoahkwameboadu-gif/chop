@@ -493,7 +493,7 @@ function renderCartBody() {
       </div>
     `;
   } else if (currentCartTab === 'checkout') {
-    btn.innerHTML = '<i class="fas fa-comment-sms"></i> Send Order by SMS';
+    btn.innerHTML = '<i class="fas fa-whatsapp"></i> Send Order on WhatsApp';
     body.innerHTML = `
       <div class="checkout-form">
         <div class="form-section-title"><i class="fas fa-user"></i>Your Information</div>
@@ -541,7 +541,7 @@ function renderCartBody() {
           <textarea id="custNotes" placeholder="e.g. Extra pepper sauce, no onions, ring bell on arrival...">${localStorage.getItem('custNotes')||''}</textarea>
         </div>
         <button type="button" class="mobile-send-order" onclick="handleCartAction()">
-          <i class="fas fa-comment-sms"></i> Send Order by SMS
+          <i class="fas fa-whatsapp"></i> Send Order on WhatsApp
         </button>
       </div>
     `;
@@ -554,7 +554,7 @@ function renderCartBody() {
     const email = localStorage.getItem('custEmail') || '';
     const delivery = getDeliveryFee();
     const total = getCartTotal() + delivery;
-    btn.innerHTML = '<i class="fas fa-comment-sms"></i> Place Order by SMS';
+    btn.innerHTML = '<i class="fas fa-whatsapp"></i> Send Order on WhatsApp';
     body.innerHTML = `
       <div style="padding:0.5rem 0">
         <div style="background:linear-gradient(135deg,rgba(37,211,102,0.08),rgba(37,211,102,0.03));border:1px solid rgba(37,211,102,0.2);border-radius:14px;padding:1rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:10px">
@@ -624,11 +624,10 @@ function handleCartAction() {
 //  CONFIG — Set your keys here
 // ============================================================
 // CLOUDFLARE WORKER: paste the deployed Worker URL here after deployment.
-const HUBTEL_WORKER_URL = 'https://choptastethevibe.choptastethevibep3.workers.dev';
+const SHOP_WHATSAPP = '233554611569';
 
 // BUSINESS NUMBERS (for confirmations)
-const SHOP_NUMBER_MTN = '0554611569';   // MTN Momo
-const SHOP_NUMBER_TELECEL = '0509511619'; // Telecel Cash
+
 
 // ============================================================
 //  ORDER SUBMISSION
@@ -636,7 +635,7 @@ const SHOP_NUMBER_TELECEL = '0509511619'; // Telecel Cash
 async function submitOrder() {
   const name = localStorage.getItem('custName') || '';
   const phone = localStorage.getItem('custPhone') || '';
-  const email = localStorage.getItem('custEmail') || phone + '@chopgh.com';
+  const email = localStorage.getItem('custEmail') || '';
   const delivery = getDeliveryFee();
   const total = getCartTotal() + delivery;
   const orderId = 'CHOP-' + Date.now().toString().slice(-6);
@@ -644,9 +643,9 @@ async function submitOrder() {
   const city = localStorage.getItem('custCity') || 'Elmina';
   const notes = localStorage.getItem('custNotes') || '';
   const itemsList = cart.map(i => `${i.name} x${i.qty} - GH₵${(i.price * i.qty).toFixed(2)}`).join('\n');
-  showGlobalLoading('Sending your order...');
+  showGlobalLoading('Opening WhatsApp...');
   try {
-    sendSMSNotification(orderId, total, name, phone, email, address, city, notes, itemsList);
+    sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList);
     localStorage.setItem('lastOrderId', orderId);
     localStorage.setItem('lastOrderTotal', total);
     hideGlobalLoading();
@@ -657,10 +656,12 @@ async function submitOrder() {
   }
 }
 
-function sendSMSNotification(orderId, total, name, phone, email, address, city, notes, itemsList) {
+function sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList) {
   const delivery = getDeliveryFee();
   const smsBody = `CHOP ORDER #${orderId}\nCustomer: ${name}\nPhone: ${phone}\nEmail: ${email || 'Not provided'}\nOrder type: ${currentOrderMode.toUpperCase()}\nAddress: ${currentOrderMode === 'pickup' ? 'Customer pickup at CHOP' : address + ', ' + city}\nItems:\n${itemsList}\nDelivery: ${delivery === 0 ? (currentOrderMode === 'pickup' ? 'PICKUP' : 'FREE') : 'GH₵' + delivery.toFixed(2)}\nTotal: GH₵${total.toFixed(2)}\nNotes: ${notes || 'None'}\nPayment: To be confirmed`;
-  window.open(`sms:${SHOP_NUMBER_MTN}?body=${encodeURIComponent(smsBody)}`, '_blank');
+  const whatsappUrl = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(smsBody)}`;
+  const opened = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  if (!opened) window.location.href = whatsappUrl;
 }
 
 // ============================================================
@@ -694,8 +695,8 @@ function showReceipt(orderId, total, name, phone, email, address, city, notes, p
     <div style="margin-top:0.8rem;padding-top:0.8rem;border-top:1px dashed rgba(39,4,4,0.12)">
       <div style="font-size:0.72rem;font-weight:800;color:var(--dark);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">📬 Confirmation Status</div>
       <div style="font-size:0.78rem;color:rgba(39,4,4,0.6);line-height:1.9">
-        <div><i class="fas fa-check-circle" style="color:#25D366;font-size:0.7rem;margin-right:4px"></i> Order details ready for the Chop team</div>
-        <div><i class="fas fa-comment-sms" style="color:var(--amber);font-size:0.7rem;margin-right:4px"></i> Owner SMS draft opened for sending</div>
+        <div><i class="fas fa-check-circle" style="color:#25D366;font-size:0.7rem;margin-right:4px"></i> Order details ready to send to CHOP</div>
+        <div><i class="fas fa-whatsapp" style="color:var(--amber);font-size:0.7rem;margin-right:4px"></i> WhatsApp message prepared — tap Send to place your order</div>
       </div>
     </div>
       <div style="margin-top:0.5rem;background:linear-gradient(135deg,rgba(37,211,102,0.08),rgba(37,211,102,0.03));border:1px solid rgba(37,211,102,0.2);border-radius:10px;padding:10px 14px;font-size:0.73rem;color:rgba(39,4,4,0.65);line-height:1.6">
