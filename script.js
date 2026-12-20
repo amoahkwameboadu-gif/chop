@@ -551,7 +551,7 @@ function renderCartBody() {
         <div class="order-step active"><span>2</span><div><strong>Your details</strong><small>Almost there</small></div></div>
       </div>
       <div class="checkout-form">
-        <p class="checkout-intro">Just a few details and your order will be ready to send to CHOP on WhatsApp.</p>
+        <p class="checkout-intro">Add any details that may help us prepare your order. Every field is optional.</p>
         <div class="form-section-title"><i class="fas fa-user"></i>Your Information</div>
         <div class="form-group">
           <label>Full Name (optional)</label>
@@ -693,7 +693,7 @@ async function submitOrder(channel = 'whatsapp') {
   const total = getCartTotal() + delivery;
   let orderId = 'CHOP-' + Date.now().toString().slice(-6);
   const address = localStorage.getItem('custAddress') || '';
-  const city = localStorage.getItem('custCity') || 'Elmina';
+  const city = localStorage.getItem('custCity') || '';
   const notes = localStorage.getItem('custNotes') || '';
   const itemsList = cart.map(i => i.name + ' x' + i.qty + ' - GH₵' + (i.price * i.qty).toFixed(2)).join('\\n');
   const messageLines = ['CHOP FOOD ORDER', '', 'Items:', ...cart.map((item,i)=>`${i+1}. ${item.name} x ${item.qty} — GH₵${(item.price*item.qty).toFixed(2)}`), '', `Subtotal: GH₵${getCartTotal().toFixed(2)}`, `Delivery fee: ${currentOrderMode==='pickup'?'GH₵0.00 (Pickup)':delivery===0?'FREE':'GH₵'+delivery.toFixed(2)}`, `Total: GH₵${total.toFixed(2)}`, '', `Order type: ${currentOrderMode.toUpperCase()}`];
@@ -702,7 +702,7 @@ async function submitOrder(channel = 'whatsapp') {
   if(phone) messageLines.push('Phone: '+phone);
   if(notes) messageLines.push('Instructions: '+notes);
   messageLines.push('', 'Thank you for choosing CHOP!');
-  const message = messageLines.join('\\n');
+  const message = messageLines.join(String.fromCharCode(10));
   const targetUrl = channel==='sms' ? 'sms:+233538325214?body='+encodeURIComponent(message) : 'https://wa.me/'+SHOP_WHATSAPP+'?text='+encodeURIComponent(message);
   const messageTab = window.open('about:blank','_blank');
   if(messageTab) messageTab.location.href=targetUrl; else window.location.href=targetUrl;
