@@ -4,3 +4,47 @@
 
 /* Keep protected screens hidden until JavaScript explicitly authorises access. */
 [hidden] { display: none !important; }
+
+/* CHOP Control Room — refined iconography, motion and responsive feedback */
+:root{--red:#ed1b2f;--dark:#260608;--paper:#f8f6f4;--line:#eee8e5;--shadow-soft:0 12px 34px rgba(39,4,4,.055);--shadow-card:0 18px 42px rgba(39,4,4,.09)}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 85% 0%,rgba(237,27,47,.045),transparent 32%),var(--paper)}
+button,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(237,27,47,.25);outline-offset:3px}
+.dashboard-shell{animation:chop-enter .45s ease both}.sidebar{z-index:5;background:linear-gradient(165deg,#31080b 0%,#210305 72%,#170203 100%);box-shadow:12px 0 34px rgba(39,4,4,.07)}
+.side-brand{font-size:1.9rem}.side-brand:after{content:"";display:block;width:34px;height:3px;margin-top:13px;border-radius:8px;background:linear-gradient(90deg,var(--red),#ff9a76)}
+.side-nav{gap:7px}.nav-item{position:relative;min-height:44px;gap:13px;border:1px solid transparent;transition:background .2s ease,color .2s ease,transform .2s ease,border-color .2s ease}
+.nav-item svg{width:18px;height:18px;stroke-width:1.8;opacity:.82;flex:0 0 auto}.nav-item:hover{transform:translateX(3px);background:rgba(255,255,255,.09)}
+.nav-item.active{background:linear-gradient(100deg,rgba(237,27,47,.24),rgba(255,255,255,.07));border-color:rgba(255,255,255,.08);box-shadow:inset 3px 0 var(--red)}
+.nav-item.active svg{color:#ff8b91;opacity:1}.nav-item b{display:grid;place-items:center;min-width:20px;height:20px}
+.status-dot{box-shadow:0 0 0 4px rgba(72,209,139,.12);animation:status-pulse 2.2s infinite}
+.main-area{max-width:1600px;width:100%;margin-inline:auto}.topbar{position:relative}.topbar:after{content:"";position:absolute;bottom:-1px;left:0;width:76px;height:2px;background:var(--red);border-radius:3px}
+.view.active{animation:view-enter .32s cubic-bezier(.2,.75,.25,1) both}
+.stat-card,.panel,.quick-card{border-color:#eee7e4;box-shadow:0 4px 18px rgba(39,4,4,.025);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.stat-card{position:relative;overflow:hidden}.stat-card:after{content:"";position:absolute;right:-22px;top:-28px;width:88px;height:88px;border-radius:50%;background:rgba(237,27,47,.045);transition:transform .35s ease}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-card);border-color:#f0d4d4}.stat-card:hover:after{transform:scale(1.35)}
+.stat-card strong{font-variant-numeric:tabular-nums;letter-spacing:-1px}.panel{box-shadow:var(--shadow-soft)}.panel:hover{border-color:#eadbd7}
+.quick-card{position:relative;min-height:126px;cursor:pointer;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.quick-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-card);border-color:#f0c9ca}.quick-card:active,.primary-btn:active,.secondary-btn:active,.small-btn:active{transform:scale(.98)}
+.quick-card .quick-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#fff0f0;color:var(--red)}
+.quick-card .quick-icon svg{width:19px;height:19px;stroke-width:1.9}
+.primary-btn,.secondary-btn,.small-btn,.text-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.primary-btn svg,.secondary-btn svg,.small-btn svg,.text-btn svg{width:16px;height:16px;stroke-width:2}
+.primary-btn{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}.primary-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px #ef172733}
+.secondary-btn,.small-btn{transition:transform .18s ease,background .18s ease,border-color .18s ease}.small-btn:hover{background:#fff4f4;border-color:#f1c6c9}
+.data-table tbody tr{transition:background .18s ease}.data-table tbody tr:hover{background:#fffafa}.data-table th{white-space:nowrap}
+.pill{letter-spacing:.1px}.edit-dialog{animation:dialog-pop .22s ease both}.edit-dialog::backdrop{animation:backdrop-in .2s ease both}
+.icon-btn{display:grid;place-items:center;transition:transform .18s ease,background .18s ease}.icon-btn:hover{background:#ffe8e8;color:var(--red);transform:rotate(90deg)}.icon-btn svg{width:18px;height:18px}
+.toast{display:flex;align-items:center;gap:9px}.notice{border:1px solid #f4e2bd;box-shadow:0 4px 14px rgba(129,83,0,.05)}
+input,select,textarea{transition:border-color .18s ease,box-shadow .18s ease}.login-card{animation:login-rise .55s cubic-bezier(.2,.8,.2,1) both}
+.login-card .brand-mark{letter-spacing:-2.5px}.login-card .primary-btn{position:relative;overflow:hidden}
+.login-card .primary-btn:after{content:"";position:absolute;inset:0;transform:translateX(-120%);background:linear-gradient(100deg,transparent,rgba(255,255,255,.2),transparent);transition:transform .55s ease}
+.login-card .primary-btn:hover:after{transform:translateX(120%)}
+@keyframes chop-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes view-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes login-rise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes dialog-pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes status-pulse{0%,100%{box-shadow:0 0 0 3px rgba(72,209,139,.1)}50%{box-shadow:0 0 0 6px rgba(72,209,139,.02)}}
+@media(max-width:760px){.sidebar{box-shadow:0 8px 24px rgba(39,4,4,.12)}.side-nav{scrollbar-width:thin;scrollbar-color:#85585a transparent}.nav-item{gap:8px;min-height:40px}.nav-item svg{width:17px;height:17px}.main-area{padding-inline:clamp(12px,3vw,20px)}.stat-card:hover,.quick-card:hover{transform:none}.quick-card{min-height:112px}.topbar{gap:12px}}
+@media(max-width:420px){.nav-item{padding:9px}.nav-item span{font-size:11px}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card strong{font-size:1.35rem}.user-chip{gap:6px}.user-avatar{width:32px;height:32px}.dialog-actions{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
