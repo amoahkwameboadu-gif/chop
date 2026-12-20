@@ -541,9 +541,9 @@ function renderCartBody() {
       </div>
     `;
   } else if (currentCartTab === 'checkout') {
-    btn.innerHTML = '<i class="fas fa-whatsapp"></i> Send Order on WhatsApp';
-    btn.disabled = false;
-    btn.style.display = '';
+    btn.innerHTML = '<i class="fas fa-arrow-right"></i> Choose how to send';
+    btn.disabled = true;
+    btn.style.display = 'none';
     body.innerHTML = `
       <div class="order-stepper" aria-label="Order progress">
         <div class="order-step complete"><span><i class="fas fa-check"></i></span><div><strong>Your order</strong><small>Items selected</small></div></div>
@@ -554,11 +554,11 @@ function renderCartBody() {
         <p class="checkout-intro">Just a few details and your order will be ready to send to CHOP on WhatsApp.</p>
         <div class="form-section-title"><i class="fas fa-user"></i>Your Information</div>
         <div class="form-group">
-          <label>Full Name *</label>
+          <label>Full Name (optional)</label>
           <input type="text" id="custName" placeholder="Kwame Mensah" value="${localStorage.getItem('custName')||''}" />
         </div>
         <div class="form-group">
-          <label>Phone / WhatsApp *</label>
+          <label>Phone / WhatsApp (optional)</label>
           <input type="tel" id="custPhone" placeholder="055 123 4567" value="${localStorage.getItem('custPhone')||''}" />
         </div>
         <div class="form-group">
@@ -568,19 +568,10 @@ function renderCartBody() {
         <div class="form-section-title"><i class="fas fa-map-marker-alt"></i>${currentOrderMode === 'pickup' ? 'Pickup' : 'Delivery'} Details</div>
         ${currentOrderMode === 'delivery' ? `
         <div class="form-group">
-          <label>Delivery Address *</label>
-          <input type="text" id="custAddress" placeholder="e.g. Benya, Elmina or Pedu, Cape Coast" value="${localStorage.getItem('custAddress')||''}" />
+          <label>Delivery location (optional)</label>
+          <textarea id="custAddress" rows="2" placeholder="Type any location, landmark, street, school, shop or directions.">${localStorage.getItem('custAddress')||''}</textarea>
+          <small class="field-hint">Enter any location in your own words. No GPS or dropdown required.</small>
         </div>
-        <div class="form-group">
-          <label>City / Area</label>
-          <select id="custCity">
-            <option value="Elmina" ${localStorage.getItem('custCity')==='Elmina'?'selected':''}>Elmina</option>
-            <option value="Cape Coast" ${localStorage.getItem('custCity')==='Cape Coast'?'selected':''}>Cape Coast</option>
-            <option value="Elmina - Benya" ${localStorage.getItem('custCity')==='Elmina - Benya'?'selected':''}>Elmina – Benya</option>
-            <option value="Elmina - Bantuma" ${localStorage.getItem('custCity')==='Elmina - Bantuma'?'selected':''}>Elmina – Bantuma</option>
-            <option value="Cape Coast - Pedu" ${localStorage.getItem('custCity')==='Cape Coast - Pedu'?'selected':''}>Cape Coast – Pedu</option>
-            <option value="Cape Coast - Abura" ${localStorage.getItem('custCity')==='Cape Coast - Abura'?'selected':''}>Cape Coast – Abura</option>
-          </select>
         </div>` : `
         <div style="padding:12px 14px;background:rgba(255,176,0,.08);border-radius:12px;margin-bottom:.8rem;font-size:.78rem;color:rgba(39,4,4,.7)">
           <i class="fas fa-store" style="color:var(--amber);margin-right:6px"></i>
@@ -597,6 +588,12 @@ function renderCartBody() {
           <textarea id="custNotes" placeholder="e.g. Extra pepper sauce, no onions, ring bell on arrival...">${localStorage.getItem('custNotes')||''}</textarea>
         </div>
       </div>
+      <div class="message-choice-heading"><strong>Choose how to send your order</strong><span>Your message will be prepared for you to review before sending.</span></div>
+      <div class="order-send-options">
+        <button type="button" class="send-option send-option-whatsapp" onclick="handleCartAction('whatsapp')"><i class="fab fa-whatsapp"></i><span><strong>Send with WhatsApp</strong><small>Open a chat with CHOP</small></span><i class="fas fa-arrow-right option-arrow"></i></button>
+        <button type="button" class="send-option send-option-sms" onclick="handleCartAction('sms')"><i class="fas fa-comment-sms"></i><span><strong>Send with SMS</strong><small>Open your messaging app</small></span><i class="fas fa-arrow-right option-arrow"></i></button>
+      </div>
+      <p class="message-send-note"><i class="fas fa-info-circle"></i> Nothing is sent automatically. Review the prepared message and press Send in your app.</p>
     `;
   } else if (currentCartTab === 'confirm') {
     const name = localStorage.getItem('custName') || '';
@@ -645,7 +642,7 @@ function renderCartBody() {
   }
 }
 
-function handleCartAction() {
+function handleCartAction(channel) {
   if (currentCartTab === 'order') {
     if (cart.length === 0) { showToast('Add items to your cart first!'); return; }
     switchCartTab('checkout');
@@ -653,12 +650,13 @@ function handleCartAction() {
     const name = document.getElementById('custName').value.trim();
     const phone = document.getElementById('custPhone').value.trim();
     const address = currentOrderMode === 'pickup' ? '' : document.getElementById('custAddress').value.trim();
-    const city = currentOrderMode === 'pickup' ? 'Pickup' : document.getElementById('custCity').value;
+    const city = currentOrderMode === 'pickup' ? 'Pickup' : '';
     const notes = document.getElementById('custNotes').value.trim();
     const email = document.getElementById('custEmail').value.trim();
     const payMethodEl = document.querySelector('input[name="payMethod"]:checked');
     const payMethod = payMethodEl ? payMethodEl.value : '';
-    if (!name || !phone || (currentOrderMode === 'delivery' && !address)) { showToast(currentOrderMode === 'delivery' ? 'Please enter your name, phone and delivery address.' : 'Please enter your name and phone number.'); return; }
+    if (!cart.length) { showToast('Add at least one item to your cart first.'); return; }
+    if (!['whatsapp','sms'].includes(channel)) { showToast('Choose WhatsApp or SMS to continue.'); return; }
     localStorage.setItem('custName', name);
     localStorage.setItem('custPhone', phone);
     localStorage.setItem('custEmail', email);
@@ -667,7 +665,7 @@ function handleCartAction() {
     localStorage.setItem('custNotes', notes);
     localStorage.setItem('custPayMethod', 'To be confirmed');
     localStorage.setItem('custOrderMode', currentOrderMode);
-    submitOrder();
+    submitOrder(channel);
   } else if (currentCartTab === 'confirm') {
     submitOrder();
   }
@@ -687,7 +685,7 @@ let chopFreeDeliveryThreshold = 100;
 // ============================================================
 //  ORDER SUBMISSION
 // ============================================================
-async function submitOrder() {
+async function submitOrder(channel = 'whatsapp') {
   const name = localStorage.getItem('custName') || '';
   const phone = localStorage.getItem('custPhone') || '';
   const email = localStorage.getItem('custEmail') || '';
@@ -698,11 +696,20 @@ async function submitOrder() {
   const city = localStorage.getItem('custCity') || 'Elmina';
   const notes = localStorage.getItem('custNotes') || '';
   const itemsList = cart.map(i => i.name + ' x' + i.qty + ' - GH₵' + (i.price * i.qty).toFixed(2)).join('\\n');
-  const whatsappTab = window.open('about:blank', '_blank');
-  showGlobalLoading('Saving your order...');
+  const messageLines = ['CHOP FOOD ORDER', '', 'Items:', ...cart.map((item,i)=>`${i+1}. ${item.name} x ${item.qty} — GH₵${(item.price*item.qty).toFixed(2)}`), '', `Subtotal: GH₵${getCartTotal().toFixed(2)}`, `Delivery fee: ${currentOrderMode==='pickup'?'GH₵0.00 (Pickup)':delivery===0?'FREE':'GH₵'+delivery.toFixed(2)}`, `Total: GH₵${total.toFixed(2)}`, '', `Order type: ${currentOrderMode.toUpperCase()}`];
+  if(address && currentOrderMode==='delivery') messageLines.push('Location: '+address);
+  if(name) messageLines.push('Customer name: '+name);
+  if(phone) messageLines.push('Phone: '+phone);
+  if(notes) messageLines.push('Instructions: '+notes);
+  messageLines.push('', 'Thank you for choosing CHOP!');
+  const message = messageLines.join('\\n');
+  const targetUrl = channel==='sms' ? 'sms:+233538325214?body='+encodeURIComponent(message) : 'https://wa.me/'+SHOP_WHATSAPP+'?text='+encodeURIComponent(message);
+  const messageTab = window.open('about:blank','_blank');
+  if(messageTab) messageTab.location.href=targetUrl; else window.location.href=targetUrl;
+  showGlobalLoading('Preparing your order...');
   let databaseSaved = false;
   try {
-    if (window.chopSupabase) {
+    if (window.chopSupabase && name && phone && (currentOrderMode === 'pickup' || address)) {
       const { data, error } = await window.chopSupabase.rpc('create_public_order', {
         p_order: {
           customer_name: name,
@@ -723,7 +730,10 @@ async function submitOrder() {
       if (data && data.order_number) orderId = data.order_number;
       databaseSaved = true;
     }
-    sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList, whatsappTab);
+    hideGlobalLoading();
+    showToast((channel==='sms'?'SMS':'WhatsApp')+' message prepared. Review it and press Send.');
+    closeCart();
+    return;
     localStorage.setItem('lastOrderId', orderId);
     localStorage.setItem('lastOrderTotal', total);
     hideGlobalLoading();
@@ -732,7 +742,8 @@ async function submitOrder() {
   } catch (error) {
     console.error('CHOP order database/WhatsApp handoff:', error);
     try {
-      sendWhatsAppOrder(orderId, total, name, phone, email, address, city, notes, itemsList);
+      showToast((channel==='sms'?'SMS':'WhatsApp')+' message prepared. Review it and press Send.');
+      closeCart();
       localStorage.setItem('lastOrderId', orderId);
       localStorage.setItem('lastOrderTotal', total);
       hideGlobalLoading();
@@ -740,7 +751,7 @@ async function submitOrder() {
       showReceipt(orderId, total, name, phone, email, address, city, notes, 'To be confirmed');
     } catch (handoffError) {
       hideGlobalLoading();
-      showToast(handoffError.message || 'Unable to send your order. Please try again.');
+      showToast(handoffError.message || 'Unable to prepare your order. Please try again.');
     }
   }
 }
