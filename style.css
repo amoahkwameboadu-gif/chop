@@ -1964,3 +1964,25 @@ body.chop-order-open .cart-overlay { z-index: 2200; }
 .managed-custom-section p{max-width:760px;margin:14px auto;color:rgba(39,4,4,.7);line-height:1.8}
 .managed-custom-section img{display:block;width:min(760px,100%);max-height:420px;object-fit:cover;margin:20px auto;border-radius:18px}
 .managed-custom-section a{display:inline-flex;margin-top:10px;padding:12px 20px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font-weight:800}
+
+
+/* CHOP checkout: flexible location, optional details and dual message actions */
+.field-hint{display:block;margin-top:6px;color:#817572;font-size:.68rem;line-height:1.5}
+.checkout-form textarea{width:100%;min-height:76px;padding:12px 13px;border:1px solid rgba(39,4,4,.14);border-radius:11px;background:#fff;color:var(--dark);font:400 .82rem/1.5 var(--font-body);resize:vertical}
+.checkout-form textarea:focus{outline:0;border-color:rgba(240,0,22,.5);box-shadow:0 0 0 3px rgba(240,0,22,.07)}
+.message-choice-heading{display:flex;flex-direction:column;gap:4px;margin:20px 0 10px}
+.message-choice-heading strong{font-size:.86rem;color:var(--dark)}
+.message-choice-heading span,.message-send-note{font-size:.69rem;color:#817572;line-height:1.5}
+.order-send-options{display:grid;grid-template-columns:1fr;gap:9px}
+.send-option{display:flex;align-items:center;gap:13px;width:100%;min-height:66px;padding:12px 15px;border:1px solid rgba(39,4,4,.12);border-radius:13px;background:#fff;text-align:left;color:var(--dark);cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.send-option:hover{transform:translateY(-2px);border-color:rgba(39,4,4,.25);box-shadow:0 8px 20px rgba(39,4,4,.07)}
+.send-option:active{transform:scale(.985)}
+.send-option>i:first-child{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;font-size:1.25rem}
+.send-option-whatsapp>i:first-child{background:rgba(37,211,102,.12);color:#159447}
+.send-option-sms>i:first-child{background:rgba(39,4,4,.07);color:var(--red)}
+.send-option span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.send-option strong{font-size:.8rem}.send-option small{font-size:.67rem;color:#817572}
+.send-option .option-arrow{margin-left:auto;color:#9a8d89;font-size:.75rem}
+.message-send-note{display:flex;align-items:flex-start;gap:7px;margin:11px 2px 0}
+.message-send-note i{margin-top:2px;color:var(--amber)}
+@media(prefers-reduced-motion:reduce){.send-option{transition:none}}
