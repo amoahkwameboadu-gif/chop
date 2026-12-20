@@ -555,11 +555,11 @@ function renderCartBody() {
         <div class="form-section-title"><i class="fas fa-user"></i>Your Information</div>
         <div class="form-group">
           <label>Full Name (optional)</label>
-          <input type="text" id="custName" placeholder="Kwame Mensah" value="${localStorage.getItem('custName')||''}" />
+          <input type="text" id="custName" placeholder="Kwame Mensah" value="${escapeManagedHTML(localStorage.getItem('custName')||'')}" />
         </div>
         <div class="form-group">
           <label>Phone / WhatsApp (optional)</label>
-          <input type="tel" id="custPhone" placeholder="055 123 4567" value="${localStorage.getItem('custPhone')||''}" />
+          <input type="tel" id="custPhone" placeholder="055 123 4567" value="${escapeManagedHTML(localStorage.getItem('custPhone')||'')}" />
         </div>
         <div class="form-group">
           <label>Email Address (for order confirmation)</label>
@@ -569,7 +569,7 @@ function renderCartBody() {
         ${currentOrderMode === 'delivery' ? `
         <div class="form-group">
           <label>Delivery location (optional)</label>
-          <textarea id="custAddress" rows="2" placeholder="Type any location, landmark, street, school, shop or directions.">${localStorage.getItem('custAddress')||''}</textarea>
+          <textarea id="custAddress" rows="2" placeholder="Type any location, landmark, street, school, shop or directions.">${escapeManagedHTML(localStorage.getItem('custAddress')||'')}</textarea>
           <small class="field-hint">Enter any location in your own words. No GPS or dropdown required.</small>
         </div>
         </div>` : `
@@ -585,7 +585,7 @@ function renderCartBody() {
         <div class="form-section-title"><i class="fas fa-sticky-note"></i>Order Notes</div>
         <div class="form-group">
           <label>Special Instructions</label>
-          <textarea id="custNotes" placeholder="e.g. Extra pepper sauce, no onions, ring bell on arrival...">${localStorage.getItem('custNotes')||''}</textarea>
+          <textarea id="custNotes" placeholder="e.g. Extra pepper sauce, no onions, ring bell on arrival...">${escapeManagedHTML(localStorage.getItem('custNotes')||'')}</textarea>
         </div>
       </div>
       <div class="message-choice-heading"><strong>Choose how to send your order</strong><span>Your message will be prepared for you to review before sending.</span></div>
@@ -733,26 +733,11 @@ async function submitOrder(channel = 'whatsapp') {
     hideGlobalLoading();
     showToast((channel==='sms'?'SMS':'WhatsApp')+' message prepared. Review it and press Send.');
     closeCart();
-    return;
-    localStorage.setItem('lastOrderId', orderId);
-    localStorage.setItem('lastOrderTotal', total);
-    hideGlobalLoading();
-    if (!databaseSaved) showToast('WhatsApp order ready. Online order dashboard is not connected yet.');
-    showReceipt(orderId, total, name, phone, email, address, city, notes, 'To be confirmed');
   } catch (error) {
     console.error('CHOP order database/WhatsApp handoff:', error);
-    try {
-      showToast((channel==='sms'?'SMS':'WhatsApp')+' message prepared. Review it and press Send.');
-      closeCart();
-      localStorage.setItem('lastOrderId', orderId);
-      localStorage.setItem('lastOrderTotal', total);
-      hideGlobalLoading();
-      showToast('Order prepared for WhatsApp. Dashboard saving needs setup.');
-      showReceipt(orderId, total, name, phone, email, address, city, notes, 'To be confirmed');
-    } catch (handoffError) {
-      hideGlobalLoading();
-      showToast(handoffError.message || 'Unable to prepare your order. Please try again.');
-    }
+    hideGlobalLoading();
+    showToast((channel==='sms'?'SMS':'WhatsApp')+' message is prepared. Review it and press Send.');
+    closeCart();
   }
 }
 
