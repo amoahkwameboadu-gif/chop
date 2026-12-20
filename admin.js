@@ -133,7 +133,7 @@
     if(type==='file') return '<label class="wide">'+escapeHtml(label)+'<input type="file" name="'+name+'" accept="image/png,image/jpeg,image/webp"></label>';
     if(type==='select') {
       if(name==='state'&&currentRole!=='admin'&&['approved','published'].includes(value)) return '<label>Approval state<input value="'+escapeHtml(value)+' · administrator controlled" disabled></label>';
-      const allowed=(name==='state'&&currentRole!=='admin')?options.filter(v=>!['approved','published'].includes(v)):options;
+      const choices=Array.isArray(required)?required:(Array.isArray(options)?options:[]); const allowed=(name==='state'&&currentRole!=='admin')?choices.filter(v=>!['approved','published'].includes(v)):choices;
       const selected=value&&allowed.includes(value)?value:allowed[0];
       return '<label>'+escapeHtml(label)+'<select name="'+name+'">'+allowed.map(v=>'<option '+(v===selected?'selected':'')+' value="'+v+'">'+v+'</option>').join('')+'</select></label>';
     }
