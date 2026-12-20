@@ -709,7 +709,7 @@ async function submitOrder(channel = 'whatsapp') {
   showGlobalLoading('Preparing your order...');
   let databaseSaved = false;
   try {
-    if (window.chopSupabase && name && phone && (currentOrderMode === 'pickup' || address)) {
+    if (window.chopSupabase) {
       const { data, error } = await window.chopSupabase.rpc('create_public_order', {
         p_order: {
           customer_name: name,
