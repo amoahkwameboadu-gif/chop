@@ -156,7 +156,11 @@
   }
   $('editForm').addEventListener('submit',async e=>{
     if(e.submitter?.value!=='save')return;
-    e.preventDefault(); const editor=e.currentTarget, key=editor.dataset.key, id=editor.dataset.id, cfg=tables[key], form=new FormData(editor), payload={};
+    e.preventDefault();
+    const editor=e.currentTarget, saveButton=$('saveRecord'), saveStatus=$('editSaveStatus');
+    saveButton.disabled=true; saveButton.textContent='Saving…';
+    saveStatus.textContent='Saving your changes…'; saveStatus.dataset.state='loading';
+    const key=editor.dataset.key, id=editor.dataset.id, cfg=tables[key], form=new FormData(editor), payload={};
     try{
       for(const f of cfg.fields){const [name,,type]=f;if(type==='file')continue;if(name==='state'&&editor.dataset.lockedState==='true')continue;let v=form.get(name);
         if(type==='checkbox')payload[name]=form.has(name);
@@ -209,7 +213,14 @@
         throw followUpError;
       }
       $('editDialog').close();notify('Saved successfully.');await loadAll();
-    }catch(err){notify(err.message||'Unable to save.');}
+    }catch(err){
+      const message=err?.message||'Unable to save this content. Please try again.';
+      saveStatus.textContent='Save failed: '+message+' Your entries are still here; please do not close this form.';
+      saveStatus.dataset.state='error';
+      console.error('CHOP content save failed',key,err);
+    }finally{
+      saveButton.disabled=false; saveButton.textContent='Save changes';
+    }
   });
   document.addEventListener('click',async e=>{
     const edit=e.target.closest('[data-edit]');if(edit)openEditor(edit.dataset.edit,edit.dataset.id);
