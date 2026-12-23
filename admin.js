@@ -127,7 +127,7 @@
     const header=cfg.columns.map(c=>'<th>'+escapeHtml(c.replaceAll('_',' '))+'</th>').join('');
     target.innerHTML='<table class="data-table"><thead><tr>'+header+'<th>Updated</th><th>Actions</th></tr></thead><tbody>'+
       rows.map(row=>'<tr>'+cfg.columns.map(c=>'<td>'+(c==='state'||c==='is_available'||c==='is_active'||c==='is_enabled'?pill(c.startsWith('is_')?(row[c]?'yes':'no'):row[c]):c==='price'?money(row[c]):'<strong>'+escapeHtml(row[c])+'</strong>')+'</td>').join('')+
-      '<td>'+escapeHtml(date(row.updated_at||row.created_at))+'</td><td><div class="table-actions"><button class="small-btn" data-edit="'+key+'" data-id="'+row.id+'">Edit</button><button class="small-btn danger" data-delete="'+key+'" data-id="'+row.id+'">Delete</button></div></td></tr>').join('')+'</tbody></table>';
+      '<td>'+escapeHtml(date(row.updated_at||row.created_at))+'</td><td><div class="table-actions"><button class="small-btn" data-edit="'+key+'" data-id="'+row.id+'">Edit</button>'+(key==='sections'?'<button class="small-btn" data-toggle-section="'+row.id+'" data-enabled="'+(row.is_enabled?'true':'false')+'">'+(row.is_enabled?'Pause':'Resume')+'</button>':'')+'<button class="small-btn danger" data-delete="'+key+'" data-id="'+row.id+'">Delete</button></div></td></tr>').join('')+'</tbody></table>';
   }
 
   function fieldMarkup(field,value) {
@@ -223,6 +223,20 @@
     }
   });
   document.addEventListener('click',async e=>{
+    const sectionToggle=e.target.closest('[data-toggle-section]');
+    if(sectionToggle){
+      if(currentRole==='support'){notify('Your role is read-only for website content.');return;}
+      const nextEnabled=sectionToggle.dataset.enabled!=='true';
+      sectionToggle.disabled=true;
+      try{
+        const {data,error}=await db.from('site_sections').update({is_enabled:nextEnabled,updated_by:currentUser.id,updated_at:new Date().toISOString()}).eq('id',sectionToggle.dataset.toggleSection).select('id').maybeSingle();
+        if(error)throw error;
+        if(!data?.id)throw new Error('No section was updated. Check your staff permissions.');
+        notify(nextEnabled?'Section resumed on the website.':'Section paused on the website.');
+        await loadAll();
+      }catch(err){notify(err.message||'Unable to change section visibility.');sectionToggle.disabled=false;}
+      return;
+    }
     const edit=e.target.closest('[data-edit]');if(edit)openEditor(edit.dataset.edit,edit.dataset.id);
     const del=e.target.closest('[data-delete]');if(del){const cfg=tables[del.dataset.delete];if(!cfg){notify('Unknown content type.');return;}if(currentRole==='support'){notify('Your role is read-only for website content.');return;}if(!confirm('Delete this record? This cannot be undone.'))return;try{const {error}=await db.from(cfg.table).delete().eq('id',del.dataset.id);if(error)throw error;notify('Record deleted.');await loadAll();}catch(err){notify(err.message||'Unable to delete this record.');}}
     const order=e.target.closest('[data-order]');if(order)openOrder(order.dataset.order);

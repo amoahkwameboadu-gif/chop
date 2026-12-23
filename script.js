@@ -1,6 +1,7 @@
 // ============================================================
 //  IMAGE URLS (using local images for reliability)
 // ============================================================
+const FOOD_IMAGE_FALLBACK = 'chop-food-fallback.webp';
 const IMG = {
   logo:          'chop.png',
   chopLifeLogo:  'choplifelogo1.png',
@@ -1212,7 +1213,7 @@ async function loadPublicSiteContent() {
     menuItems.splice(0,menuItems.length,...menuRows.map((row,index) => ({
       id:10000+index,dbId:row.id,category:row.category_name||row.menu_categories?.name||'Menu',available:row.is_available,
       name:row.name,desc:row.description||'',price:Number(row.price),oldPrice:null,hot:Boolean(row.is_featured),
-      img:safeManagedImage(row.image_url)||IMG.riceBeanStew
+      img:safeManagedImage(row.image_url)||FOOD_IMAGE_FALLBACK
     })));
   }
   const dealRows = result(2);
@@ -1221,7 +1222,7 @@ async function loadPublicSiteContent() {
       dbId:row.id,name:row.name,desc:row.description||row.tagline||'',price:Number(row.price),
       original:Number(row.original_price||row.price),
       badge:row.original_price&&row.original_price>row.price?Math.round((1-row.price/row.original_price)*100)+'% OFF':'CHOP SPECIAL',
-      img:safeManagedImage(row.image_url)||IMG.springRolls
+      img:safeManagedImage(row.image_url)||FOOD_IMAGE_FALLBACK
     })));
   }
   const heroRows = result(3);
@@ -1238,7 +1239,7 @@ function renderManagedHero(rows) {
   const count=document.querySelector('.hero-slide-count span:last-child');
   if(!host||!dots)return;
   host.innerHTML=rows.map((row,index)=>{
-    const image=escapeManagedHTML(safeManagedImage(row.image_url)||IMG.riceBeanStew);
+    const image=escapeManagedHTML(safeManagedImage(row.image_url)||FOOD_IMAGE_FALLBACK);
     const title=escapeManagedHTML(row.title),eyebrow=escapeManagedHTML(row.eyebrow||'ELMINA, GHANA');
     const description=escapeManagedHTML(row.description),cta=escapeManagedHTML(row.cta_label||'Explore the menu');
     const href=escapeManagedHTML(safeManagedUrl(row.cta_url));
@@ -1255,7 +1256,7 @@ function renderManagedPosts(rows) {
   const section=document.getElementById('chop-posts'),grid=document.getElementById('chopPostsGrid');
   if(!section||!grid||!rows.length)return;
   section.hidden=false;
-  grid.innerHTML=rows.map(row=>'<article class="managed-post-card">'+(safeManagedImage(row.image_url)?'<img src="'+escapeManagedHTML(safeManagedImage(row.image_url))+'" alt="">':'')+
+  grid.innerHTML=rows.map(row=>'<article class="managed-post-card"><img src="'+escapeManagedHTML(safeManagedImage(row.image_url)||FOOD_IMAGE_FALLBACK)+'" alt="'+escapeManagedHTML(row.title)+'">'+
     '<div><p class="section-tag">FROM CHOP</p><h3>'+escapeManagedHTML(row.title)+'</h3><p>'+escapeManagedHTML(row.excerpt)+'</p></div></article>').join('');
 }
 function applyManagedSections(rows) {
@@ -1274,6 +1275,14 @@ function applyManagedSections(rows) {
     host.appendChild(section);
   });
 }
+
+// Use the CHOP logo whenever a food or content image is missing or fails to load.
+document.addEventListener('error', event => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement) || img.dataset.chopFallback === 'true') return;
+  img.dataset.chopFallback = 'true';
+  img.src = FOOD_IMAGE_FALLBACK;
+}, true);
 
 // ============================================================
 //  INIT
