@@ -54,3 +54,6 @@ input,select,textarea{transition:border-color .18s ease,box-shadow .18s ease}.lo
 .reply-label textarea{display:block;width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
 .dialog-actions{flex-wrap:wrap}
 @media(max-width:520px){.dialog-actions>*{flex:1 1 42%}}
+
+/* Keep save feedback visible inside the top-layer editor dialog. */
+.save-status{display:none;margin:10px 2px 0;padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.save-status:not(:empty){display:block}.save-status[data-state="loading"]{background:#f4efed;color:#4b3835}.save-status[data-state="error"]{background:#fff0f0;color:#a51620;border:1px solid #f3c5c8}.save-status[data-state="success"]{background:#eaf7ef;color:#17633c}
