@@ -95,7 +95,7 @@
     showNotice('Refreshing CHOP data…');
     const [orders,menu,deals,hero,posts,sections,approvals,activity,settings] = await Promise.all([
       safeQuery('orders'),safeQuery('menu_items','sort_order'),safeQuery('deals','sort_order'),safeQuery('hero_slides','sort_order'),
-      safeQuery('posts'),safeQuery('site_sections','sort_order'),safeQuery('content_approvals'),safeQuery('activity_logs'),
+      safeQuery('posts'),safeQuery('site_sections','sort_order'),safeQuery('content_approvals','requested_at'),safeQuery('activity_logs'),
       db.from('site_settings').select('*').eq('id',1).maybeSingle()
     ]);
     $('statNew').textContent=orders.filter(o=>o.status==='new').length;
