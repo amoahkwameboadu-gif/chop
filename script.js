@@ -3,6 +3,7 @@
 // ============================================================
 const IMG = {
   logo:          'chop.png',
+  fallbackLogo:  'chop-logo-fallback.webp',
   chopLifeLogo:  'choplifelogo1.png',
   gaKenkey:      'food images/Ga Kenkey.jpeg',
   gariBeans:     'food images/gariandbeans.jpeg',
@@ -1212,7 +1213,7 @@ async function loadPublicSiteContent() {
     menuItems.splice(0,menuItems.length,...menuRows.map((row,index) => ({
       id:10000+index,dbId:row.id,category:row.category_name||row.menu_categories?.name||'Menu',available:row.is_available,
       name:row.name,desc:row.description||'',price:Number(row.price),oldPrice:null,hot:Boolean(row.is_featured),
-      img:safeManagedImage(row.image_url)||IMG.riceBeanStew
+      img:safeManagedImage(row.image_url)||IMG.fallbackLogo
     })));
   }
   const dealRows = result(2);
@@ -1221,7 +1222,7 @@ async function loadPublicSiteContent() {
       dbId:row.id,name:row.name,desc:row.description||row.tagline||'',price:Number(row.price),
       original:Number(row.original_price||row.price),
       badge:row.original_price&&row.original_price>row.price?Math.round((1-row.price/row.original_price)*100)+'% OFF':'CHOP SPECIAL',
-      img:safeManagedImage(row.image_url)||IMG.springRolls
+      img:safeManagedImage(row.image_url)||IMG.fallbackLogo
     })));
   }
   const heroRows = result(3);
@@ -1238,7 +1239,7 @@ function renderManagedHero(rows) {
   const count=document.querySelector('.hero-slide-count span:last-child');
   if(!host||!dots)return;
   host.innerHTML=rows.map((row,index)=>{
-    const image=escapeManagedHTML(safeManagedImage(row.image_url)||IMG.riceBeanStew);
+    const image=escapeManagedHTML(safeManagedImage(row.image_url)||IMG.fallbackLogo);
     const title=escapeManagedHTML(row.title),eyebrow=escapeManagedHTML(row.eyebrow||'ELMINA, GHANA');
     const description=escapeManagedHTML(row.description),cta=escapeManagedHTML(row.cta_label||'Explore the menu');
     const href=escapeManagedHTML(safeManagedUrl(row.cta_url));
