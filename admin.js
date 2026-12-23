@@ -20,6 +20,7 @@
   };
   let currentUser = null, currentRole = 'customer', activeOrder = null, orderChannel = null;
   let toastTimer;
+  const loadErrors = [];
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -87,9 +88,10 @@
   }
   async function safeQuery(table, order) {
     try { return await queryRows(table,order); }
-    catch(e) { console.warn('CHOP dashboard query',table,e); return []; }
+    catch(e) { console.warn('CHOP dashboard query',table,e); loadErrors.push(table+': '+(e.message||'Unable to load')); return []; }
   }
   async function loadAll() {
+    loadErrors.length=0;
     showNotice('Refreshing CHOP data…');
     const [orders,menu,deals,hero,posts,sections,approvals,activity,settings] = await Promise.all([
       safeQuery('orders'),safeQuery('menu_items','sort_order'),safeQuery('deals','sort_order'),safeQuery('hero_slides','sort_order'),
@@ -108,8 +110,9 @@
     renderCollection('menu',menu); renderCollection('deals',deals); renderCollection('hero',hero); renderCollection('posts',posts); renderCollection('sections',sections);
     renderApprovals(approvals.filter(a=>a.state==='pending'));
     renderActivity(activity);
+    if(settings.error)loadErrors.push('Business settings: '+settings.error.message);
     if(settings.data) fillSettings(settings.data);
-    showNotice('');
+    showNotice(loadErrors.length?'Some dashboard data could not be loaded: '+loadErrors.join(' | '):'');
   }
 
   function renderOrders(rows,target) {
@@ -170,14 +173,40 @@
         payload.image_url=db.storage.from('chop-media').getPublicUrl(path).data.publicUrl;
       }
       if(key==='posts'&&payload.state==='published')payload.published_at=new Date().toISOString();
+      if(['menu','deals','hero','sections'].includes(key)&&payload.sort_order==null){
+        const {data:last,error:sortError}=await db.from(cfg.table).select('sort_order').not('sort_order','is',null).order('sort_order',{ascending:false}).limit(1).maybeSingle();
+        if(sortError)throw sortError;
+        payload.sort_order=Number(last?.sort_order??-1)+1;
+      }
       payload.updated_at=new Date().toISOString();
-      let savedId=id;
-      if(id){const {error}=await db.from(cfg.table).update(payload).eq('id',id);if(error)throw error;}
-      else {if(['menu','deals','hero'].includes(key))payload.created_by=currentUser.id; if(key==='posts')payload.author_id=currentUser.id; if(key==='sections')payload.updated_by=currentUser.id; const {data,error}=await db.from(cfg.table).insert(payload).select('id').single();if(error)throw error;savedId=data.id;}
-      if(payload.state==='pending'&&savedId){
-        const entityType={hero:'hero_slide',menu:'menu_item',deals:'deal',posts:'post',sections:'site_section'}[key];
-        const {data:existing}=await db.from('content_approvals').select('id').eq('entity_type',entityType).eq('entity_id',savedId).eq('state','pending').limit(1);
-        if(!existing?.length){const {error:approvalError}=await db.from('content_approvals').insert({entity_type:entityType,entity_id:savedId,requested_by:currentUser.id,state:'pending'});if(approvalError)throw approvalError;}
+      let savedId=id, contentSaved=false;
+      if(id){
+        const {data:updated,error}=await db.from(cfg.table).update(payload).eq('id',id).select('id').maybeSingle();
+        if(error)throw error;
+        if(!updated?.id)throw new Error('No record was updated. Check your staff permissions and try signing in again.');
+        contentSaved=true;
+      } else {
+        if(['menu','deals','hero'].includes(key))payload.created_by=currentUser.id;
+        if(key==='posts')payload.author_id=currentUser.id;
+        if(key==='sections')payload.updated_by=currentUser.id;
+        const {data,error}=await db.from(cfg.table).insert(payload).select('id').single();
+        if(error)throw error;
+        savedId=data.id; contentSaved=true;
+        e.currentTarget.dataset.id=savedId;
+      }
+      try {
+        if(payload.state==='pending'&&savedId){
+          const entityType={hero:'hero_slide',menu:'menu_item',deals:'deal',posts:'post',sections:'site_section'}[key];
+          const {data:existing,error:lookupError}=await db.from('content_approvals').select('id').eq('entity_type',entityType).eq('entity_id',savedId).eq('state','pending').limit(1);
+          if(lookupError)throw lookupError;
+          if(!existing?.length){
+            const {error:approvalError}=await db.from('content_approvals').insert({entity_type:entityType,entity_id:savedId,requested_by:currentUser.id,state:'pending'});
+            if(approvalError)throw approvalError;
+          }
+        }
+      } catch(followUpError) {
+        if(contentSaved){$('editDialog').close();notify('Content saved, but its approval request needs attention: '+(followUpError.message||'unknown error'));await loadAll();return;}
+        throw followUpError;
       }
       $('editDialog').close();notify('Saved successfully.');await loadAll();
     }catch(err){notify(err.message||'Unable to save.');}
@@ -199,7 +228,11 @@
     if(error){notify(error.message);return;} activeOrder=order;
     $('orderDialogTitle').textContent=order.order_number+' · '+order.customer_name;
     $('orderDialogBody').innerHTML='<div class="order-meta"><p><b>'+escapeHtml(order.customer_phone)+'</b> · '+escapeHtml(order.order_mode)+' · '+money(order.total)+'</p><p>'+escapeHtml(order.delivery_address||'Customer pickup')+' '+escapeHtml(order.delivery_area||'')+'</p><p>'+escapeHtml(order.customer_notes||'No customer notes')+'</p><label>Order status<select id="detailOrderStatus">'+['new','accepted','preparing','ready','out_for_delivery','completed','cancelled'].map(s=>'<option value="'+s+'" '+(order.status===s?'selected':'')+'>'+s.replaceAll('_',' ')+'</option>').join('')+'</select></label><button class="small-btn" id="saveOrderStatus">Save status</button><hr><b>Items</b>'+((items||[]).map(i=>'<p>'+escapeHtml(i.item_name)+' × '+i.quantity+' <span style="float:right">'+money(i.line_total)+'</span></p>').join('')||'<p>No item details.</p>')+'<hr><b>Internal conversation notes</b>'+((messages||[]).map(m=>'<p class="subline">'+escapeHtml(m.sender_type)+' · '+escapeHtml(date(m.created_at))+'<br>'+escapeHtml(m.message)+'</p>').join('')||'<p class="subline">No notes yet.</p>')+'</div>';
-    $('orderInternalNote').value=''; $('whatsappReplyText').value='Hello '+order.customer_name+', this is CHOP regarding order '+order.order_number+'. '; $('orderDialog').showModal();
+    $('orderInternalNote').value='';
+    $('replyPhoneNumber').value=order.customer_phone||'';
+    $('replyTemplate').value='received';
+    $('whatsappReplyText').value=replyMessage('received',order);
+    $('orderDialog').showModal();
     $('saveOrderStatus').addEventListener('click',saveOrderStatus,{once:true});
   }
   async function saveOrderStatus(){
@@ -211,14 +244,44 @@
     const {error}=await db.from('order_messages').insert({order_id:activeOrder.id,sender_type:'staff',sender_id:currentUser.id,channel:'internal',message});
     if(error)notify(error.message);else{notify('Internal note saved.');$('orderInternalNote').value='';openOrder(activeOrder.id);}
   });
-  $('openWhatsAppReply').addEventListener('click',()=>{
+  function replyMessage(template,order){
+    const name=order.customer_name||'there', number=order.order_number||'your order';
+    const messages={
+      received:'Hello '+name+', CHOP has received your order '+number+'. Thank you! We will review it and update you shortly.',
+      accepted:'Hello '+name+', good news! CHOP has accepted your order '+number+'. Thank you for ordering with us.',
+      preparing:'Hello '+name+', your CHOP order '+number+' is now being prepared. We will keep you updated.',
+      ready:'Hello '+name+', your CHOP order '+number+' is ready for pickup. Thank you!',
+      delivery:'Hello '+name+', your CHOP order '+number+' is on its way. Thank you for your patience.',
+      location:'Hello '+name+', please reply with your delivery location or a nearby landmark for CHOP order '+number+'. Thank you.',
+      completed:'Hello '+name+', your CHOP order '+number+' has been completed. Thank you for choosing CHOP!',
+      custom:''
+    };
+    return messages[template]??messages.received;
+  }
+  function normaliseReplyPhone(value){
+    let digits=String(value||'').replace(/\D/g,'');
+    if(digits.startsWith('0'))digits='233'+digits.slice(1);
+    else if(digits.length===9)digits='233'+digits;
+    if(digits.length<8||digits.length>15)return null;
+    return digits;
+  }
+  $('replyTemplate').addEventListener('change',()=>{
     if(!activeOrder)return;
-    const message=$('whatsappReplyText').value.trim();
-    if(!message){notify('Write a message to the customer first.');return;}
-    let phone=String(activeOrder.customer_phone).replace(/\D/g,'');
-    if(phone.startsWith('0'))phone='233'+phone.slice(1);
-    window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
+    if($('replyTemplate').value!=='custom')$('whatsappReplyText').value=replyMessage($('replyTemplate').value,activeOrder);
   });
+  function openCustomerReply(channel){
+    if(!activeOrder)return;
+    const phone=normaliseReplyPhone($('replyPhoneNumber').value);
+    const message=$('whatsappReplyText').value.trim();
+    if(!phone){notify('Enter a valid customer phone number, including the country code if needed.');return;}
+    if(!message){notify('Write a message to the customer first.');return;}
+    const url=channel==='sms'
+      ?'sms:+'+phone+'?body='+encodeURIComponent(message)
+      :'https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+    window.open(url,'_blank','noopener');
+  }
+  $('openWhatsAppReply').addEventListener('click',()=>openCustomerReply('whatsapp'));
+  $('openSmsReply').addEventListener('click',()=>openCustomerReply('sms'));
 
   async function loadApprovals(){const {data,error}=await db.from('content_approvals').select('*').eq('state','pending').order('requested_at',{ascending:false});if(error){$('approvalsTable').innerHTML=empty(error.message);return;}renderApprovals(data||[]);}
   function renderApprovals(rows){if(!rows.length){$('approvalsTable').innerHTML=empty('No pending approvals.');return;}
@@ -253,7 +316,10 @@
       delivery_areas:v.delivery_areas.split(',').map(x=>x.trim()).filter(Boolean),delivery_fee:Number(v.delivery_fee||0),
       free_delivery_threshold:Number(v.free_delivery_threshold||0),announcement:v.announcement||null,
       opening_hours:{monday_saturday:v.hours_week||'08:00-23:00',sunday:v.hours_sunday||'10:00-21:00'},updated_by:currentUser.id};
-    const {error}=await db.from('site_settings').update(payload).eq('id',1);if(error)notify(error.message);else notify('Business settings saved.');
+    const {data,error}=await db.from('site_settings').update(payload).eq('id',1).select('id').maybeSingle();
+    if(error)notify(error.message);
+    else if(!data?.id)notify('No settings were updated. Check that your account has administrator access.');
+    else notify('Business settings saved.');
   });
 
   function subscribeOrders(){
