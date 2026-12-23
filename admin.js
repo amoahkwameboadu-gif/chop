@@ -156,9 +156,9 @@
   }
   $('editForm').addEventListener('submit',async e=>{
     if(e.submitter?.value!=='save')return;
-    e.preventDefault(); const key=e.currentTarget.dataset.key, id=e.currentTarget.dataset.id, cfg=tables[key], form=new FormData(e.currentTarget), payload={};
+    e.preventDefault(); const editor=e.currentTarget, key=editor.dataset.key, id=editor.dataset.id, cfg=tables[key], form=new FormData(editor), payload={};
     try{
-      for(const f of cfg.fields){const [name,,type]=f;if(type==='file')continue;if(name==='state'&&e.currentTarget.dataset.lockedState==='true')continue;let v=form.get(name);
+      for(const f of cfg.fields){const [name,,type]=f;if(type==='file')continue;if(name==='state'&&editor.dataset.lockedState==='true')continue;let v=form.get(name);
         if(type==='checkbox')payload[name]=form.has(name);
         else if(type==='number')payload[name]=v===''?null:Number(v);
         else if(type==='textarea'&&name==='content'){payload[name]=v?JSON.parse(v):{};}
@@ -192,7 +192,7 @@
         const {data,error}=await db.from(cfg.table).insert(payload).select('id').single();
         if(error)throw error;
         savedId=data.id; contentSaved=true;
-        e.currentTarget.dataset.id=savedId;
+        editor.dataset.id=savedId;
       }
       try {
         if(payload.state==='pending'&&savedId){
