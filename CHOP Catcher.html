@@ -766,5 +766,80 @@ Error generating stack: `+a.message+`
 </head>
 <body>
 <div id="root"></div>
+
+<style id="chop-game-return-style">
+#chopGameBack{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:100000;border:1px solid #ffcf58;border-radius:999px;background:rgba(39,4,4,.94);color:#fff7df;padding:10px 15px;font:800 13px system-ui,sans-serif;box-shadow:0 8px 24px #0006;cursor:pointer}
+#chopGameExit{position:fixed;inset:0;z-index:100001;display:none;place-items:center;padding:20px;background:rgba(12,2,2,.82);backdrop-filter:blur(8px);font-family:system-ui,sans-serif}
+#chopGameExit.open{display:grid}
+#chopGameExit .panel{width:min(100%,390px);padding:26px;border:1px solid #ffbf32;border-radius:22px;background:linear-gradient(145deg,#3b0808,#170303);color:#fff7df;text-align:center;box-shadow:0 24px 80px #0009}
+#chopGameExit h2{margin:0 0 8px;font-size:24px}#chopGameExit p{color:#f5d9ba;line-height:1.5}
+#chopGameExit .actions{display:flex;gap:10px;margin-top:18px}#chopGameExit button{flex:1;border:0;border-radius:12px;padding:13px 10px;font-weight:800;cursor:pointer}
+#chopGameStay{background:#ffbf32;color:#260606}#chopGameConfirm{background:#fff;color:#260606}
+@media(max-width:520px){#chopGameBack{top:auto;bottom:max(12px,env(safe-area-inset-bottom));left:12px;padding:11px 14px}}
+</style>
+<button id="chopGameBack" type="button" aria-haspopup="dialog" aria-controls="chopGameExit">← Back to CHOP</button>
+<div id="chopGameExit" role="dialog" aria-modal="true" aria-labelledby="chopGameExitTitle">
+ <div class="panel"><h2 id="chopGameExitTitle">Leaving the game?</h2><p>Your game may stop if you leave this page. Tap <b>Leave game</b> again to confirm and return to the CHOP website.</p>
+ <div class="actions"><button id="chopGameStay" type="button">Keep playing</button><button id="chopGameConfirm" type="button">Leave game</button></div></div>
+</div>
+<script id="chop-game-return-script">
+(function(){
+ const back=document.getElementById('chopGameBack'),dialog=document.getElementById('chopGameExit');
+ if(!back||!dialog)return;
+ back.addEventListener('click',()=>{dialog.classList.add('open');document.getElementById('chopGameConfirm').focus();});
+ document.getElementById('chopGameStay').addEventListener('click',()=>{dialog.classList.remove('open');back.focus();});
+ document.getElementById('chopGameConfirm').addEventListener('click',()=>{location.href='/';});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.classList.remove('open');});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.classList.contains('open'))dialog.classList.remove('open');});
+})();
+</script>
+<style id="chop-game-reward-style">
+#chopGameRewardBtn{position:fixed;top:max(60px,calc(env(safe-area-inset-top) + 58px));left:12px;z-index:100000;border:1px solid #8ee6ad;border-radius:999px;background:#123d2a;color:#fff;padding:10px 14px;font:800 12px system-ui,sans-serif;cursor:pointer}
+#chopRewardDialog{position:fixed;inset:0;z-index:100002;display:none;place-items:center;padding:18px;background:#1004}
+#chopRewardDialog.open{display:grid}#chopRewardDialog form{width:min(100%,400px);padding:24px;border:1px solid #ffbf32;border-radius:20px;background:#260606;color:#fff7df;font:14px system-ui,sans-serif}
+#chopRewardDialog h2{margin:0 0 8px}#chopRewardDialog p{color:#f5d9ba;line-height:1.45}
+#chopRewardDialog label{display:grid;gap:5px;margin-top:12px;font-weight:700}#chopRewardDialog input{width:100%;padding:11px;border:1px solid #a77;border-radius:9px}
+#chopRewardDialog .actions{display:flex;gap:8px;margin-top:16px}#chopRewardDialog button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:800;cursor:pointer}
+#chopRewardDialog .submit{background:#ffbf32;color:#260606}#chopRewardDialog .cancel{background:#fff;color:#260606}#chopRewardStatus{min-height:20px;color:#ffcf58;font-size:12px}
+@media(max-width:520px){#chopGameRewardBtn{top:12px;left:auto;right:12px;max-width:calc(100vw - 170px)}}
+</style>
+<button id="chopGameRewardBtn" type="button">🏆 Request reward review</button>
+<div id="chopRewardDialog" role="dialog" aria-modal="true" aria-labelledby="chopRewardTitle">
+<form id="chopRewardForm">
+<h2 id="chopRewardTitle">CHOP reward review</h2>
+<p>Enter your final score and contact details. A reward request is only a claim; CHOP staff must check it and approve it before any reward is granted. Maximum request: GH₵5.</p>
+<label>Player name<input name="player_name" required minlength="2" maxlength="80"></label>
+<label>Phone number<input name="phone" required type="tel" minlength="7" maxlength="25" placeholder="055 123 4567"></label>
+<label>Final score<input name="claimed_score" required type="number" min="0" step="1"></label>
+<label>Reward requested (GH₵)<input name="requested_reward_ghs" required type="number" min="0.01" max="5" step="0.01" value="5"></label>
+<p id="chopRewardStatus" role="status"></p>
+<div class="actions"><button class="cancel" id="chopRewardCancel" type="button">Not now</button><button class="submit" type="submit">Send for review</button></div>
+</form></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js"></script>
+<script id="chop-game-reward-script">
+(function(){
+ const open=document.getElementById('chopGameRewardBtn'),box=document.getElementById('chopRewardDialog'),form=document.getElementById('chopRewardForm'),status=document.getElementById('chopRewardStatus');
+ if(!open||!box||!form)return;
+ const game=location.pathname.toLowerCase().includes('frenzy')?'CHOP Frenzy':'CHOP Catcher';
+ let client=null,cap=5,enabled=true;
+ try{if(window.supabase&&window.CHOP_SUPABASE_CONFIG)client=window.supabase.createClient(window.CHOP_SUPABASE_CONFIG.url,window.CHOP_SUPABASE_CONFIG.publishableKey);}catch(e){}
+ if(client)client.from('game_settings').select('reward_requests_enabled,max_reward_ghs').eq('id',1).maybeSingle().then(({data})=>{if(data){enabled=data.reward_requests_enabled!==false;cap=Math.min(5,Math.max(0,Number(data.max_reward_ghs||0)));open.hidden=!enabled;form.elements.requested_reward_ghs.max=String(cap);form.elements.requested_reward_ghs.value=String(cap);}});
+ open.addEventListener('click',()=>{box.classList.add('open');});
+ document.getElementById('chopRewardCancel').addEventListener('click',()=>box.classList.remove('open'));
+ box.addEventListener('click',e=>{if(e.target===box)box.classList.remove('open');});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();status.textContent='';
+  if(!client){status.textContent='Reward requests are unavailable right now.';return;}
+  const v=Object.fromEntries(new FormData(form).entries()),amount=Number(v.requested_reward_ghs),score=Number(v.claimed_score);
+  if(!enabled||cap<=0){status.textContent='Reward requests are currently closed.';return;}
+  if(!Number.isFinite(amount)||amount<=0||amount>cap||amount>5||!Number.isInteger(score)||score<0){status.textContent='Check the score and reward amount. The maximum is GH₵'+cap.toFixed(2)+'.';return;}
+  const submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent='Sending…';
+  const {error}=await client.from('game_reward_requests').insert({game_name:game,player_name:v.player_name.trim(),phone:v.phone.trim(),claimed_score:score,requested_reward_ghs:amount});
+  submit.disabled=false;submit.textContent='Send for review';
+  if(error){status.textContent='Could not submit: '+error.message;return;}
+  status.textContent='Request received. It is pending administrator review; no reward is active yet.';form.reset();form.elements.requested_reward_ghs.value=String(cap);
+ });
+})();
+</script>
 </body>
 </html>
