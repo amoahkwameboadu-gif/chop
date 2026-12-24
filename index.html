@@ -283,7 +283,7 @@
   </div>
 </section>
 
-<section id="chop-posts" hidden><div class="section-header"><span class="section-tag">FROM CHOP</span><h2 class="section-title">Stories & <span>updates</span></h2></div><div id="chopPostsGrid" class="managed-post-grid"></div></section>
+<section id="chop-posts" class="chop-stories-section" hidden><div class="chop-stories-intro"><div><span class="section-tag">FRESH FROM OUR KITCHEN</span><h2 class="section-title">Stories & <span>updates</span></h2><p>See what’s cooking at CHOP. Found your craving? Order it right here.</p></div><span class="chop-stories-stamp"><i class="fas fa-heart"></i> MADE WITH LOVE IN ELMINA</span></div><div id="chopPostsGrid" class="managed-post-grid"></div></section>
 <div id="managedSections"></div>
 
 <!-- FOOTER -->
@@ -309,6 +309,31 @@
     <a class="footer-back-top" href="#hero"><i class="fas fa-arrow-up"></i> Back to top</a>
   </div>
 </footer>
+
+<!-- CHOP GAMES LAUNCHER -->
+<button type="button" class="chop-games-launcher" id="chopGamesLauncher" aria-haspopup="dialog" aria-controls="chopGamesModal" onclick="toggleChopGames(true)">
+  <span class="chop-games-icon"><i class="fas fa-gamepad"></i></span>
+  <span><strong>CHOP Games</strong><small>Take a fun break!</small></span>
+  <i class="fas fa-sparkles chop-games-spark"></i>
+</button>
+<div class="chop-games-modal" id="chopGamesModal" hidden role="dialog" aria-modal="true" aria-labelledby="chopGamesTitle">
+  <div class="chop-games-backdrop" onclick="toggleChopGames(false)"></div>
+  <section class="chop-games-panel">
+    <button type="button" class="chop-games-close" aria-label="Close games" onclick="toggleChopGames(false)"><i class="fas fa-times"></i></button>
+    <span class="chop-games-eyebrow"><i class="fas fa-star"></i> PLAY THE CHOP WAY</span>
+    <h2 id="chopGamesTitle">Ready, set, <span>CHOP!</span></h2>
+    <p>Take a quick break, play a little and come back hungry.</p>
+    <div class="chop-games-options">
+      <a class="chop-game-choice" href="/CHOP%20Catcher.html" target="_blank" rel="noopener noreferrer">
+        <span class="chop-game-emoji">🍔</span><span><strong>CHOP Catcher</strong><small>Catch the tasty treats!</small></span><i class="fas fa-arrow-up-right-from-square"></i>
+      </a>
+      <a class="chop-game-choice" href="/CHOP%20Frenzy.html" target="_blank" rel="noopener noreferrer">
+        <span class="chop-game-emoji">🔥</span><span><strong>CHOP Frenzy</strong><small>Jump into the food frenzy!</small></span><i class="fas fa-arrow-up-right-from-square"></i>
+      </a>
+    </div>
+    <small class="chop-games-return-note"><i class="fas fa-circle-info"></i> Games open in a new tab. Keep this page open to return to CHOP anytime.</small>
+  </section>
+</div>
 
 <!-- CHOP HELPER -->
 <div class="chop-chat" id="chopChat">
@@ -412,6 +437,18 @@
 <!-- Supabase browser client: publishable key is protected by database RLS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script>
+function toggleChopGames(open){
+  const modal=document.getElementById('chopGamesModal');
+  const launcher=document.getElementById('chopGamesLauncher');
+  if(!modal)return;
+  modal.hidden=!open;
+  if(launcher)launcher.setAttribute('aria-expanded',String(!!open));
+  document.body.classList.toggle('chop-games-open',!!open);
+  if(open){const close=modal.querySelector('.chop-games-close');if(close)close.focus();}
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape')toggleChopGames(false);});
+</script>
 <script src="script.js"></script>
 </body>
 </html>

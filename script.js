@@ -978,6 +978,56 @@ function initHeroSlider() {
 //  BUILT-IN CHOP ASSISTANT — menu-aware, honest and helpful
 // ============================================================
 let chatRequestMode = false;
+let postOrderFlow = null;
+
+function startPostOrderChat(title, excerpt) {
+  postOrderFlow = {step:'quantity',title:String(title||'CHOP special'),excerpt:String(excerpt||''),quantity:'',name:'',phone:'',fulfilment:'',location:''};
+  toggleChopChat(true);
+  addChatMessage('I would like to order: '+postOrderFlow.title,'user');
+  window.setTimeout(()=>addChatMessage('Lovely choice! 😊 How many portions of “'+postOrderFlow.title+'” would you like? Please enter a number.','bot'),180);
+}
+
+function handlePostOrderReply(raw) {
+  const value=String(raw||'').trim();
+  const digits=value.replace(/[^0-9]/g,'');
+  if(postOrderFlow.step==='quantity'){
+    const qty=Number(digits);
+    if(!Number.isInteger(qty)||qty<1||qty>99)return {text:'Please enter a quantity from 1 to 99.'};
+    postOrderFlow.quantity=String(qty);postOrderFlow.step='name';
+    return {text:'Great — '+qty+' portion(s). What name should we put on this order?'};
+  }
+  if(postOrderFlow.step==='name'){
+    if(value.length<2||value.length>80)return {text:'Please enter a name (at least 2 characters).'};
+    postOrderFlow.name=value;postOrderFlow.step='phone';
+    return {text:'Thanks, '+value+'! What phone number can our team reach you on?'};
+  }
+  if(postOrderFlow.step==='phone'){
+    if(digits.length<9||digits.length>15)return {text:'Please enter a valid phone number, including your Ghana number if possible.'};
+    postOrderFlow.phone=value;postOrderFlow.step='fulfilment';
+    return {text:'Would you prefer Delivery or Pickup?'};
+  }
+  if(postOrderFlow.step==='fulfilment'){
+    if(/deliver/i.test(value)){postOrderFlow.fulfilment='Delivery';postOrderFlow.step='location';return {text:'What is your delivery location or address in Elmina or Cape Coast?'};}
+    if(/pick|collect/i.test(value)){postOrderFlow.fulfilment='Pickup';postOrderFlow.step='confirm';}
+    else return {text:'Please reply Delivery or Pickup.'};
+  }
+  if(postOrderFlow.step==='location'){
+    if(value.length<3)return {text:'Please provide a little more detail for the delivery location.'};
+    postOrderFlow.location=value;postOrderFlow.step='confirm';
+  }
+  if(postOrderFlow.step==='confirm'){
+    const order=postOrderFlow;
+    const message='Hello CHOP! I would like to order from your website post.\\n\\nFood / post: '+order.title+
+      (order.excerpt?'\\nDetails: '+order.excerpt:'')+'\\nQuantity: '+order.quantity+'\\nName: '+order.name+
+      '\\nPhone: '+order.phone+'\\nOrder type: '+order.fulfilment+
+      (order.location?'\\nDelivery location: '+order.location:'')+
+      '\\nPlease confirm availability, price and the next steps. Thank you!';
+    postOrderFlow=null;
+    return {text:'Your order details are ready! Tap below to send them to the CHOP team on WhatsApp. They will confirm the price and availability.',link:chopWhatsAppLink(message)};
+  }
+  postOrderFlow=null;
+  return {text:'Let’s start that order again. Please tap “Order this” on the food post.'};
+}
 
 function toggleChopChat(forceOpen) {
   if (document.body.classList.contains('chop-order-open') && forceOpen !== false) return;
@@ -1025,6 +1075,8 @@ function chopWhatsAppLink(message) {
 function getChopChatReply(raw) {
   const q = raw.toLowerCase().trim();
   if (!q) return { text: 'Send me a question and I will do my best to help.' };
+
+  if (postOrderFlow) return handlePostOrderReply(raw);
 
   if (chatRequestMode) {
     chatRequestMode = false;
@@ -1256,8 +1308,20 @@ function renderManagedPosts(rows) {
   const section=document.getElementById('chop-posts'),grid=document.getElementById('chopPostsGrid');
   if(!section||!grid||!rows.length)return;
   section.hidden=false;
-  grid.innerHTML=rows.map(row=>'<article class="managed-post-card"><img src="'+escapeManagedHTML(safeManagedImage(row.image_url)||FOOD_IMAGE_FALLBACK)+'" alt="'+escapeManagedHTML(row.title)+'">'+
-    '<div><p class="section-tag">FROM CHOP</p><h3>'+escapeManagedHTML(row.title)+'</h3><p>'+escapeManagedHTML(row.excerpt)+'</p></div></article>').join('');
+  grid.innerHTML=rows.map((row,index)=>{
+    const title=escapeManagedHTML(row.title||'CHOP special');
+    const excerpt=escapeManagedHTML(row.excerpt||'Fresh flavour, made with love in Elmina.');
+    const image=escapeManagedHTML(safeManagedImage(row.image_url)||FOOD_IMAGE_FALLBACK);
+    const payload=encodeURIComponent(JSON.stringify({title:row.title||'CHOP special',excerpt:row.excerpt||''}));
+    return '<article class="managed-post-card" style="--post-index:'+index+'">'+
+      '<div class="managed-post-image-wrap"><img src="'+image+'" alt="'+title+'" loading="lazy"><span class="managed-post-kicker"><i class="fas fa-fire"></i> CHOP FRESH</span></div>'+
+      '<div class="managed-post-body"><p class="section-tag">FROM CHOP · MADE FOR YOU</p><h3>'+title+'</h3><p>'+excerpt+'</p>'+
+      '<button type="button" class="managed-post-order" data-post-order="'+payload+'">Order this <i class="fas fa-arrow-right"></i></button></div></article>';
+  }).join('');
+  grid.querySelectorAll('[data-post-order]').forEach(button=>button.addEventListener('click',()=>{
+    try{const post=JSON.parse(decodeURIComponent(button.dataset.postOrder));startPostOrderChat(post.title,post.excerpt);}
+    catch(_){startPostOrderChat('CHOP special','');}
+  }));
 }
 function applyManagedSections(rows) {
   const host=document.getElementById('managedSections');
