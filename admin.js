@@ -70,10 +70,11 @@
   function switchView(name) {
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active',b.dataset.view===name));
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active',v.id==='view-'+name));
-    $('pageTitle').textContent = ({overview:'Overview',orders:'Orders',menu:'Food menu',deals:'CHOP specials',hero:'Hero banners',posts:'Posts',sections:'Site sections',approvals:'Approvals',activity:'Activity log',settings:'Business settings'})[name] || name;
+    $('pageTitle').textContent = ({overview:'Overview',orders:'Orders',menu:'Food menu',deals:'CHOP specials',hero:'Hero banners',posts:'Posts',sections:'Site sections',approvals:'Approvals',activity:'Activity log',settings:'Business settings',games:'CHOP Games'})[name] || name;
     if (name==='orders') loadOrders();
     if (name==='approvals') loadApprovals();
     if (name==='activity') loadActivity();
+    if (name==='games') loadGameControls();
   }
   $('sideNav').addEventListener('click',e => { const b=e.target.closest('[data-view]'); if(b) switchView(b.dataset.view); });
   document.addEventListener('click',e => {
@@ -114,6 +115,43 @@
     if(settings.data) fillSettings(settings.data);
     showNotice(loadErrors.length?'Some dashboard data could not be loaded: '+loadErrors.join(' | '):'');
   }
+
+
+  async function loadGameControls(){
+    if(currentRole!=='admin'){$('gameRewardRequests').innerHTML=empty('Only an administrator can review game rewards.');$('saveGameSettings').disabled=true;return;}
+    const [settings,requests]=await Promise.all([db.from('game_settings').select('*').eq('id',1).maybeSingle(),safeQuery('game_reward_requests','created_at')]);
+    if(settings.error){$('gameRewardRequests').innerHTML=empty('Run migration 004_game_controls_and_reward_reviews.sql first: '+settings.error.message);return;}
+    if(settings.data){
+      const f=$('gameSettingsForm'),s=settings.data;
+      ['games_enabled','catcher_enabled','frenzy_enabled','reward_requests_enabled','require_admin_approval'].forEach(n=>f.elements[n].checked=!!s[n]);
+      f.elements.difficulty_level.value=s.difficulty_level||'hard';f.elements.max_reward_ghs.value=s.max_reward_ghs??5;f.elements.daily_reward_limit.value=s.daily_reward_limit??10;
+    }
+    renderGameRewardRequests(requests);
+  }
+  function renderGameRewardRequests(rows){
+    if(!rows.length){$('gameRewardRequests').innerHTML=empty('No game reward requests yet.');return;}
+    $('gameRewardRequests').innerHTML='<table class="data-table"><thead><tr><th>Player</th><th>Game / score</th><th>Requested</th><th>Status</th><th>Received</th><th>Review</th></tr></thead><tbody>'+
+      rows.map(r=>'<tr><td><strong>'+escapeHtml(r.player_name)+'</strong><span class="subline">'+escapeHtml(r.phone)+'</span></td><td>'+escapeHtml(r.game_name)+'<span class="subline">Score: '+escapeHtml(r.claimed_score)+'</span></td><td><strong>'+money(r.requested_reward_ghs)+'</strong></td><td>'+pill(r.status)+'</td><td>'+escapeHtml(date(r.created_at))+'</td><td>'+(r.status==='pending'?'<div class="table-actions"><button class="small-btn" data-game-review="'+r.id+'" data-state="approved">Approve</button><button class="small-btn danger" data-game-review="'+r.id+'" data-state="rejected">Reject</button></div>':'—')+'</td></tr>').join('')+'</tbody></table>';
+  }
+  async function reviewGameReward(id,state){
+    if(currentRole!=='admin'){notify('Only an administrator can review game rewards.');return;}
+    const note=window.prompt(state==='approved'?'Optional approval note. Any reward must still be applied manually:':'Reason for rejecting this request:','');
+    if(note===null)return;
+    const {error}=await db.from('game_reward_requests').update({status:state,admin_note:note||null,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq('id',id).eq('status','pending');
+    if(error){notify(error.message);return;}
+    notify('Reward request '+state+'. No automatic discount has been applied.');await loadGameControls();
+  }
+  $('saveGameSettings').addEventListener('click',async()=>{
+    if(currentRole!=='admin'){notify('Only an administrator can change game settings.');return;}
+    const f=$('gameSettingsForm'),v=Object.fromEntries(new FormData(f).entries());
+    const payload={id:1,games_enabled:f.elements.games_enabled.checked,catcher_enabled:f.elements.catcher_enabled.checked,frenzy_enabled:f.elements.frenzy_enabled.checked,
+      difficulty_level:v.difficulty_level,reward_requests_enabled:f.elements.reward_requests_enabled.checked,
+      max_reward_ghs:Math.min(5,Math.max(0,Number(v.max_reward_ghs||0))),daily_reward_limit:Math.min(100,Math.max(0,Number(v.daily_reward_limit||0))),
+      require_admin_approval:f.elements.require_admin_approval.checked,updated_at:new Date().toISOString(),updated_by:currentUser.id};
+    const {error}=await db.from('game_settings').upsert(payload,{onConflict:'id'});
+    if(error)notify(error.message);else notify('CHOP Games settings saved.');
+  });
+  $('gameRewardRequests').addEventListener('click',e=>{const b=e.target.closest('[data-game-review]');if(b)reviewGameReward(b.dataset.gameReview,b.dataset.state);});
 
   function renderOrders(rows,target) {
     if(!rows.length){$(target).innerHTML=empty('No orders received yet. New website orders will appear here.');return;}
