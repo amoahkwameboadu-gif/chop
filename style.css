@@ -2056,3 +2056,14 @@ body.chop-games-open{overflow:hidden}
  .chop-chat .chat-launcher{min-height:50px;padding:0 14px}
 }
 @media(min-width:521px){.chop-games-launcher{z-index:6999}.chop-chat{z-index:7000}}
+
+
+/* Keep the floating CHOP assistant visibly above the Games launcher. */
+.chop-games-launcher{left:18px;bottom:104px;z-index:6999}
+.chop-chat{left:22px;right:auto;bottom:22px;z-index:7000}
+.chop-chat .chat-panel{z-index:7001}
+@media(max-width:760px){
+  .chop-games-launcher{left:12px;bottom:96px;z-index:6999}
+  .chop-chat{left:12px;right:auto;bottom:14px;z-index:7000}
+  .chop-chat .chat-panel{left:0;right:auto;width:min(365px,calc(100vw - 24px));z-index:7001}
+}
