@@ -766,5 +766,32 @@ Error generating stack: `+a.message+`
 </head>
 <body>
 <div id="root"></div>
+
+<style id="chop-game-return-style">
+#chopGameBack{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:100000;border:1px solid #ffcf58;border-radius:999px;background:rgba(39,4,4,.94);color:#fff7df;padding:10px 15px;font:800 13px system-ui,sans-serif;box-shadow:0 8px 24px #0006;cursor:pointer}
+#chopGameExit{position:fixed;inset:0;z-index:100001;display:none;place-items:center;padding:20px;background:rgba(12,2,2,.82);backdrop-filter:blur(8px);font-family:system-ui,sans-serif}
+#chopGameExit.open{display:grid}
+#chopGameExit .panel{width:min(100%,390px);padding:26px;border:1px solid #ffbf32;border-radius:22px;background:linear-gradient(145deg,#3b0808,#170303);color:#fff7df;text-align:center;box-shadow:0 24px 80px #0009}
+#chopGameExit h2{margin:0 0 8px;font-size:24px}#chopGameExit p{color:#f5d9ba;line-height:1.5}
+#chopGameExit .actions{display:flex;gap:10px;margin-top:18px}#chopGameExit button{flex:1;border:0;border-radius:12px;padding:13px 10px;font-weight:800;cursor:pointer}
+#chopGameStay{background:#ffbf32;color:#260606}#chopGameConfirm{background:#fff;color:#260606}
+@media(max-width:520px){#chopGameBack{top:auto;bottom:max(12px,env(safe-area-inset-bottom));left:12px;padding:11px 14px}}
+</style>
+<button id="chopGameBack" type="button" aria-haspopup="dialog" aria-controls="chopGameExit">← Back to CHOP</button>
+<div id="chopGameExit" role="dialog" aria-modal="true" aria-labelledby="chopGameExitTitle">
+ <div class="panel"><h2 id="chopGameExitTitle">Leaving the game?</h2><p>Your game may stop if you leave this page. Tap <b>Leave game</b> again to confirm and return to the CHOP website.</p>
+ <div class="actions"><button id="chopGameStay" type="button">Keep playing</button><button id="chopGameConfirm" type="button">Leave game</button></div></div>
+</div>
+<script id="chop-game-return-script">
+(function(){
+ const back=document.getElementById('chopGameBack'),dialog=document.getElementById('chopGameExit');
+ if(!back||!dialog)return;
+ back.addEventListener('click',()=>{dialog.classList.add('open');document.getElementById('chopGameConfirm').focus();});
+ document.getElementById('chopGameStay').addEventListener('click',()=>{dialog.classList.remove('open');back.focus();});
+ document.getElementById('chopGameConfirm').addEventListener('click',()=>{location.href='/';});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.classList.remove('open');});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.classList.contains('open'))dialog.classList.remove('open');});
+})();
+</script>
 </body>
 </html>
