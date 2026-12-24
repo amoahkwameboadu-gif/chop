@@ -2045,3 +2045,14 @@ body.chop-order-open .cart-overlay { z-index: 2200; }
 body.chop-games-open{overflow:hidden}
 @media(max-width:640px){.chop-stories-intro{align-items:flex-start;flex-direction:column}.chop-stories-stamp{font-size:.58rem}.managed-post-grid{gap:15px}.managed-post-body{padding:18px}.chop-games-launcher{left:12px;bottom:14px;min-height:56px;padding-right:13px}.chop-games-icon{width:39px;height:39px}.chop-games-launcher strong{font-size:.75rem}.chop-games-launcher small{font-size:.6rem}.chop-games-panel{padding:32px 19px 21px}}
 @media(prefers-reduced-motion:reduce){.managed-post-card,.chop-games-launcher{animation:none}.managed-post-card,.managed-post-image-wrap img,.managed-post-order,.chop-game-choice{transition:none}}
+
+/* CHOP Games: keep the game launcher clear of the floating assistant on compact screens. */
+@media(max-width:520px){
+ .chop-games-launcher{left:12px;bottom:88px;z-index:6999;min-height:54px;padding:7px 12px 7px 8px;gap:8px}
+ .chop-games-icon{width:38px;height:38px}
+ .chop-games-launcher strong{font-size:.76rem}
+ .chop-games-launcher small{font-size:.6rem}
+ .chop-chat{right:12px;bottom:16px;z-index:7000}
+ .chop-chat .chat-launcher{min-height:50px;padding:0 14px}
+}
+@media(min-width:521px){.chop-games-launcher{z-index:6999}.chop-chat{z-index:7000}}
