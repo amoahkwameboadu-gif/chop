@@ -1986,3 +1986,62 @@ body.chop-order-open .cart-overlay { z-index: 2200; }
 .message-send-note{display:flex;align-items:flex-start;gap:7px;margin:11px 2px 0}
 .message-send-note i{margin-top:2px;color:var(--amber)}
 @media(prefers-reduced-motion:reduce){.send-option{transition:none}}
+
+
+/* CHOP Stories & order cards */
+.chop-stories-section{position:relative;isolation:isolate;overflow:hidden;padding:clamp(42px,6vw,82px) clamp(18px,5vw,72px);background:linear-gradient(135deg,#fffaf0 0%,#fff 52%,#fff3e4 100%)}
+.chop-stories-section:before{content:"";position:absolute;z-index:-1;width:340px;height:340px;border-radius:50%;right:-120px;top:-150px;background:radial-gradient(circle,rgba(255,182,9,.18),transparent 70%)}
+.chop-stories-intro{max-width:1320px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.chop-stories-intro .section-title{margin:8px 0;font-size:clamp(2rem,4vw,3.2rem)}
+.chop-stories-intro>div>p{max-width:580px;color:#766763;line-height:1.7;margin:8px 0 0}
+.chop-stories-stamp{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(39,4,4,.12);border-radius:999px;color:#6b211d;font-size:.65rem;font-weight:900;letter-spacing:.08em;white-space:nowrap}
+.chop-stories-stamp i{color:#ed0018}
+.managed-post-grid{max-width:1320px;margin:30px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:22px}
+.managed-post-card{overflow:hidden;background:#fff;border:1px solid rgba(39,4,4,.08);border-radius:23px;box-shadow:0 14px 38px rgba(39,4,4,.07);transition:transform .28s ease,box-shadow .28s ease;animation:chopPostIn .55s both;animation-delay:calc(var(--post-index,0)*75ms)}
+.managed-post-card:hover{transform:translateY(-7px);box-shadow:0 22px 48px rgba(39,4,4,.13)}
+.managed-post-image-wrap{position:relative;height:clamp(190px,22vw,250px);overflow:hidden;background:#f6e9df}
+.managed-post-image-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .65s cubic-bezier(.2,.7,.2,1)}
+.managed-post-card:hover .managed-post-image-wrap img{transform:scale(1.07)}
+.managed-post-kicker{position:absolute;left:15px;top:15px;display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:999px;background:rgba(39,4,4,.84);color:#fff;font-size:.62rem;font-weight:900;letter-spacing:.08em;backdrop-filter:blur(8px)}
+.managed-post-kicker i{color:#ffb609}
+.managed-post-body{padding:21px 22px 23px}
+.managed-post-body .section-tag{font-size:.62rem;letter-spacing:.12em}
+.managed-post-card h3{margin:9px 0 8px;font:850 1.25rem/1.25 'Manrope',sans-serif;color:#270404}
+.managed-post-card p:not(.section-tag){min-height:48px;color:#766763;font-size:.86rem;line-height:1.7}
+.managed-post-order{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:13px 16px;border:0;border-radius:13px;background:linear-gradient(110deg,#ed0018,#b90014);color:#fff;font:800 .82rem 'Manrope',sans-serif;cursor:pointer;box-shadow:0 7px 16px rgba(237,0,24,.18);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.managed-post-order:hover{transform:translateY(-2px);box-shadow:0 11px 22px rgba(237,0,24,.26);filter:brightness(1.05)}
+.managed-post-order i{transition:transform .2s ease}
+.managed-post-order:hover i{transform:translateX(4px)}
+@keyframes chopPostIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* Animated CHOP Games button and launcher */
+.chop-games-launcher{position:fixed;z-index:1000;left:18px;bottom:22px;display:flex;align-items:center;gap:11px;min-height:62px;padding:9px 17px 9px 10px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:linear-gradient(120deg,#300707,#650d12 58%,#ed0018);color:#fff;box-shadow:0 10px 28px rgba(39,4,4,.27),0 0 0 0 rgba(255,182,9,.3);cursor:pointer;text-align:left;animation:chopGamePulse 3.2s infinite}
+.chop-games-launcher:hover{transform:translateY(-3px);box-shadow:0 15px 32px rgba(39,4,4,.32)}
+.chop-games-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:50%;background:#ffb609;color:#300707;font-size:1.15rem}
+.chop-games-launcher>span:nth-child(2){display:grid;gap:2px}
+.chop-games-launcher strong{font:850 .82rem 'Manrope',sans-serif}
+.chop-games-launcher small{font-size:.65rem;color:#ffe7c0}
+.chop-games-spark{color:#ffcf58;font-size:.75rem;align-self:flex-start;margin-top:4px}
+@keyframes chopGamePulse{0%,100%{box-shadow:0 10px 28px rgba(39,4,4,.27),0 0 0 0 rgba(255,182,9,.25)}50%{box-shadow:0 10px 28px rgba(39,4,4,.27),0 0 0 9px rgba(255,182,9,0)}}
+.chop-games-modal[hidden]{display:none}
+.chop-games-modal{position:fixed;z-index:10020;inset:0;display:grid;place-items:center;padding:18px}
+.chop-games-backdrop{position:absolute;inset:0;background:rgba(18,2,2,.7);backdrop-filter:blur(7px)}
+.chop-games-panel{position:relative;width:min(100%,460px);padding:34px 28px 24px;border:1px solid rgba(255,182,9,.55);border-radius:27px;background:radial-gradient(circle at 100% 0,rgba(237,0,24,.25),transparent 38%),linear-gradient(145deg,#390707,#210303);color:#fff7e8;box-shadow:0 28px 80px rgba(0,0,0,.4);animation:chopPostIn .25s both}
+.chop-games-close{position:absolute;right:16px;top:15px;width:35px;height:35px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+.chop-games-eyebrow{color:#ffbf32;font-size:.65rem;font-weight:900;letter-spacing:.13em}
+.chop-games-panel h2{margin:13px 0 7px;font:900 clamp(1.8rem,5vw,2.5rem)/1.1 'Manrope',sans-serif}
+.chop-games-panel h2 span{color:#ffb609}
+.chop-games-panel>p{margin:0 0 20px;color:#e4cfc5;font-size:.86rem;line-height:1.6}
+.chop-games-options{display:grid;gap:10px}
+.chop-game-choice{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(255,255,255,.07);color:#fff;text-decoration:none;transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.chop-game-choice:hover{transform:translateX(4px);border-color:#ffb609;background:rgba(255,182,9,.1)}
+.chop-game-emoji{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:rgba(255,182,9,.16);font-size:1.55rem}
+.chop-game-choice>span:nth-child(2){display:grid;gap:4px;flex:1}
+.chop-game-choice strong{font:800 .9rem 'Manrope',sans-serif}
+.chop-game-choice small{color:#d9c5ba;font-size:.7rem}
+.chop-game-choice>i{color:#ffb609;font-size:.8rem}
+.chop-games-return-note{display:flex;gap:8px;margin-top:17px;color:#d9c5ba;font-size:.68rem;line-height:1.5}
+.chop-games-return-note i{color:#ffb609;margin-top:2px}
+body.chop-games-open{overflow:hidden}
+@media(max-width:640px){.chop-stories-intro{align-items:flex-start;flex-direction:column}.chop-stories-stamp{font-size:.58rem}.managed-post-grid{gap:15px}.managed-post-body{padding:18px}.chop-games-launcher{left:12px;bottom:14px;min-height:56px;padding-right:13px}.chop-games-icon{width:39px;height:39px}.chop-games-launcher strong{font-size:.75rem}.chop-games-launcher small{font-size:.6rem}.chop-games-panel{padding:32px 19px 21px}}
+@media(prefers-reduced-motion:reduce){.managed-post-card,.chop-games-launcher{animation:none}.managed-post-card,.managed-post-image-wrap img,.managed-post-order,.chop-game-choice{transition:none}}
